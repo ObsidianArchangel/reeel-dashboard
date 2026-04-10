@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>REEEL × Nielsen — Стратегический дашборд</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--navy:#002B5C;--blue:#0077B6;--teal:#00B4D8;--sky:#90E0EF;
+--red:#E63946;--amber:#F4A261;--green:#2A9D8F;--dark:#264653;
+--bg:#F8F9FC;--bg2:#FFFFFF;--card:#FFFFFF;
+--brd:#E2E5EF;--brd2:#C9CEDB;
+--t1:#1A1D2B;--t2:#4A5068;--t3:#7C829A;--t4:#A8ADBE;
+--rad:10px;--shadow:0 1px 3px rgba(0,43,92,.06),0 4px 12px rgba(0,43,92,.04);
+}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+
+#launch{position:fixed;inset:0;z-index:9999;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s,visibility .7s}
+#launch.done{opacity:0;visibility:hidden;pointer-events:none}
+#launch .l-logo{display:flex;align-items:baseline;gap:10px;opacity:0;transform:translateY(16px);animation:lIn .7s ease .2s forwards}
+#launch .l-brand{font-size:clamp(32px,6vw,52px);font-weight:800;color:#fff;letter-spacing:-1px}
+#launch .l-sep{font-size:clamp(24px,4vw,40px);color:rgba(255,255,255,.3);font-weight:300}
+#launch .l-co{font-size:clamp(20px,3.5vw,36px);font-weight:500;color:var(--teal)}
+#launch .l-sub{font-size:clamp(10px,1.4vw,13px);color:rgba(255,255,255,.45);margin-top:14px;letter-spacing:3px;text-transform:uppercase;opacity:0;animation:lIn .6s ease .7s forwards}
+#launch .l-line{width:80px;height:2px;background:var(--teal);margin-top:18px;transform:scaleX(0);animation:lLine .6s ease 1.1s forwards}
+@keyframes lIn{to{opacity:1;transform:none}}
+@keyframes lLine{to{transform:scaleX(1)}}
+
+.nav{position:sticky;top:0;z-index:999;height:52px;display:flex;align-items:center;padding:0 clamp(12px,2vw,24px);gap:8px;background:rgba(255,255,255,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--brd);opacity:0;transform:translateY(-8px);transition:opacity .5s,transform .5s}
+.nav.show{opacity:1;transform:none}
+.nav-brand{display:flex;align-items:center;gap:6px;margin-right:clamp(6px,1.5vw,16px);flex-shrink:0}
+.nav-brand .nb-r{font-size:clamp(13px,1.6vw,16px);font-weight:800;color:var(--navy)}
+.nav-brand .nb-s{color:var(--t4);font-size:14px}
+.nav-brand .nb-n{font-size:clamp(11px,1.3vw,13px);font-weight:500;color:var(--blue)}
+.ntabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.ntabs::-webkit-scrollbar{display:none}
+.tab{padding:8px clamp(8px,1.2vw,14px);border-radius:8px;font-size:clamp(10.5px,1.15vw,12.5px);font-weight:500;cursor:pointer;color:var(--t3);background:none;border:none;white-space:nowrap;transition:.2s;font-family:inherit;min-height:44px}
+.tab:hover{color:var(--navy);background:rgba(0,43,92,.04)}
+.tab.on{color:#fff;background:var(--navy);box-shadow:0 2px 8px rgba(0,43,92,.2)}
+.tab.nt{border:1.5px dashed var(--green);color:var(--green)}.tab.nt.on{border-color:transparent;background:var(--green);color:#fff}
+
+main{padding:clamp(12px,2.5vw,24px);max-width:1400px;margin:0 auto}
+.scr{display:none}.scr.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.scr.on{animation:fadeUp .35s ease}
+
+.ai{opacity:0;transform:translateY(14px);transition:opacity .45s,transform .45s}.ai.v{opacity:1;transform:none}
+
+.g{display:grid;gap:clamp(8px,1.2vw,12px)}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:768px){.g2,.g3,.g4{grid-template-columns:1fr}}
+@media(min-width:769px) and (max-width:1024px){.g3{grid-template-columns:1fr 1fr}.g4{grid-template-columns:1fr 1fr}}
+
+.c{background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:clamp(12px,2vw,18px);box-shadow:var(--shadow);transition:.2s}
+.c:hover{border-color:var(--brd2);box-shadow:0 2px 8px rgba(0,43,92,.08)}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ct{font-size:clamp(10px,1.1vw,11px);font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.6px}
+.badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px}
+.bg{background:rgba(42,157,143,.1);color:var(--green)}.br{background:rgba(230,57,70,.1);color:var(--red)}.by{background:rgba(244,162,97,.1);color:#C87A34}
+
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(140px,18vw,180px),1fr));gap:clamp(6px,1vw,10px);margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:clamp(10px,1.5vw,14px);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;border-radius:0 2px 2px 0}
+.kpi.ka::before{background:var(--blue)}.kpi.kg::before{background:var(--green)}.kpi.kr::before{background:var(--red)}.kpi.ky::before{background:var(--amber)}
+.kpi-l{font-size:clamp(9px,1vw,10px);color:var(--t4);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.kpi-v{font-size:clamp(18px,2.4vw,24px);font-weight:800;letter-spacing:-.5px;color:var(--navy)}
+.kpi-d{font-size:clamp(10px,1.1vw,11px);font-weight:500;margin-top:2px}.kpi-d.u{color:var(--green)}.kpi-d.d{color:var(--red)}
+
+.bn{font-size:clamp(20px,3vw,28px);font-weight:800;letter-spacing:-1px;color:var(--navy)}
+.sub{font-size:clamp(10.5px,1.2vw,12px);color:var(--t3);margin-top:4px}
+.cx{position:relative;height:clamp(180px,25vw,260px)}.cx canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+
+table{width:100%;border-collapse:collapse;font-size:clamp(11px,1.2vw,12.5px)}
+th{text-align:left;padding:8px 10px;color:var(--t3);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1.5px solid var(--brd);background:var(--bg)}
+td{padding:8px 10px;border-bottom:1px solid var(--brd)}
+tr:hover td{background:rgba(0,119,182,.02)}
+.mn{font-family:'IBM Plex Mono',monospace;font-size:clamp(10px,1.1vw,11.5px)}
+
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+.dot-g{background:var(--green)}.dot-r{background:var(--red)}.dot-y{background:var(--amber)}
+.section-title{font-size:clamp(18px,2.5vw,22px);font-weight:800;color:var(--navy);letter-spacing:-.3px;margin-bottom:4px}
+.section-sub{font-size:clamp(11px,1.3vw,13px);color:var(--t3);margin-bottom:16px}
+.mb{margin-bottom:12px}.mb2{margin-bottom:16px}
+
+.ins{border:1px solid var(--brd);border-radius:var(--rad);padding:clamp(10px,1.5vw,14px);margin-bottom:12px;font-size:clamp(11px,1.2vw,12.5px);line-height:1.7;color:var(--t2);background:var(--card)}
+.ins b{color:var(--navy)}.ins-f{border-left:3px solid var(--green)}.ins-w{border-left:3px solid var(--amber)}
+
+.meth{font-size:clamp(9.5px,1vw,10.5px);color:var(--t4);padding:6px 10px;background:var(--bg);border-radius:6px;margin-top:8px;line-height:1.5;border-left:3px solid var(--amber)}
+
+.lc{display:flex;border-radius:8px;overflow:hidden;margin:12px 0;height:38px}
+.lc-s{display:flex;align-items:center;justify-content:center;font-size:clamp(8px,1vw,10px);font-weight:600;text-transform:uppercase;letter-spacing:.3px;opacity:.25;color:#fff;transition:.3s}.lc-s.on{opacity:1}
+
+.cmp{display:flex;align-items:center;gap:6px;padding:4px 0}
+.cmp-l{font-size:11px;color:var(--t3);min-width:58px}
+.cmp-bar{flex:1;height:18px;background:var(--bg);border-radius:4px;overflow:hidden}
+.cmp-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:6px;font-size:9px;font-weight:700;color:#fff;transition:.6s}
+
+.prog-bar{height:5px;background:var(--brd);border-radius:3px;overflow:hidden;margin-top:5px}
+.prog-fill{height:100%;border-radius:3px;transition:.6s}
+
+.detail-card{cursor:pointer;transition:.2s}.detail-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,43,92,.1)}
+
+.frow{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+.fbtn{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--brd);background:var(--bg2);color:var(--t3);transition:.2s;font-family:inherit;min-height:36px}
+.fbtn:hover{border-color:var(--blue);color:var(--navy)}.fbtn.on{background:var(--navy);border-color:var(--navy);color:#fff}
+
+.tl{position:relative;padding-left:32px}
+.tl::before{content:'';position:absolute;left:11px;top:0;bottom:0;width:2px;background:linear-gradient(var(--blue),var(--green))}
+.tl-i{position:relative;margin-bottom:18px}
+.tl-d{position:absolute;left:-32px;top:1px;width:22px;height:22px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+.tl-t{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:2px}
+.tl-x{font-size:12px;color:var(--t3);line-height:1.6}
+
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:12px 0}
+.sc{border:1px solid var(--brd);border-radius:var(--rad);padding:12px;text-align:center;background:var(--card);box-shadow:var(--shadow);transition:.2s}
+.sc.hi{border-color:var(--navy);background:rgba(0,43,92,.03);box-shadow:0 2px 12px rgba(0,43,92,.1)}
+.sc-l{font-size:10px;color:var(--t4);text-transform:uppercase}.sc-w{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--blue);margin:2px 0}.sc-r{font-size:20px;font-weight:800;color:var(--navy)}
+
+.kpi-check{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px;margin-top:10px}
+.kpi-item{background:var(--bg);border-radius:8px;padding:10px;border-left:3px solid var(--brd)}
+.kpi-item.ok{border-left-color:var(--green)}.kpi-item.warn{border-left-color:var(--amber)}.kpi-item.fail{border-left-color:var(--red)}
+.kpi-item .kk-l{font-size:9px;color:var(--t4);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px}
+.kpi-item .kk-v{font-size:14px;font-weight:700}.kpi-item .kk-t{font-size:10px;color:var(--t3)}
+
+/* CALCULATOR */
+.calc-s{background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:clamp(14px,2vw,20px);margin-bottom:12px;box-shadow:var(--shadow)}
+.calc-s h3{font-size:clamp(13px,1.5vw,15px);font-weight:700;color:var(--navy);margin-bottom:10px}
+.sl-row{display:flex;align-items:center;gap:clamp(8px,1.2vw,12px);margin:8px 0;flex-wrap:wrap}
+.sl-row label{min-width:clamp(60px,9vw,90px);font-size:clamp(11px,1.2vw,13px);color:var(--t2)}
+.sl-row input[type=range]{flex:1;min-width:120px;-webkit-appearance:none;height:8px;border-radius:4px;outline:none;background:linear-gradient(90deg,var(--red),var(--amber),var(--green));opacity:.85}
+.sl-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--navy);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2);border:3px solid #fff}
+.sl-row input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--navy);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2);border:3px solid #fff}
+.sl-row .sv{min-width:clamp(44px,6vw,56px);text-align:right;font-family:'IBM Plex Mono',monospace;font-size:clamp(13px,1.4vw,15px);font-weight:600;color:var(--navy)}
+.sl-hint{font-size:10px;color:var(--t4);margin:-2px 0 8px clamp(68px,10vw,98px);line-height:1.4;font-style:italic}
+.sl-hint{font-size:10px;color:var(--t4);margin:-4px 0 6px clamp(68px,10vw,98px);line-height:1.4}
+
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.res-box{background:var(--bg);border-radius:8px;padding:clamp(10px,1.4vw,14px);text-align:center;transition:.2s;border:1px solid transparent}
+.res-box:hover{border-color:var(--brd2)}
+.rb-l{font-size:clamp(8.5px,1vw,10px);color:var(--t4);text-transform:uppercase;letter-spacing:.2px}
+.rb-v{font-size:clamp(18px,2.2vw,22px);font-weight:800;margin:3px 0;color:var(--navy)}
+.rb-s{font-size:clamp(9px,1vw,10.5px);color:var(--t3)}
+.rb-d{font-size:clamp(10px,1.1vw,11px);font-weight:600;margin-top:1px}.rb-d.pos{color:var(--green)}.rb-d.neg{color:var(--red)}
+
+.btn-row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--brd);background:var(--bg2);color:var(--t2);font-family:inherit;transition:.15s;min-height:36px}
+.btn:hover{border-color:var(--navy);color:var(--navy)}.btn:active{transform:scale(.97)}
+.btn-p{background:var(--navy);color:#fff;border-color:var(--navy)}.btn-p:hover{background:#003A7A}
+.btn-outline{border-color:var(--blue);color:var(--blue)}.btn-outline:hover{background:rgba(0,119,182,.05)}
+
+/* HEALTH */
+.health-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.hi{background:var(--bg);border-radius:10px;padding:12px;text-align:center;border-top:3px solid var(--brd)}
+.hi.h-ok{border-top-color:var(--green)}.hi.h-warn{border-top-color:var(--amber)}.hi.h-fail{border-top-color:var(--red)}
+.hi-icon{font-size:18px;margin-bottom:2px}
+.hi-l{font-size:9px;color:var(--t4);text-transform:uppercase;letter-spacing:.2px}
+.hi-v{font-size:clamp(16px,2vw,20px);font-weight:800;margin:2px 0;color:var(--navy)}
+.hi-t{font-size:10px;color:var(--t3)}
+
+/* HEATMAP */
+.hm-wrap{overflow-x:auto;margin:8px 0;-webkit-overflow-scrolling:touch}
+.hm{border-collapse:collapse;width:100%;min-width:480px}
+.hm th{font-size:clamp(9px,1vw,11px);padding:7px 5px;text-align:center;color:var(--t3);font-weight:600;border-bottom:1.5px solid var(--brd);background:var(--bg)}
+.hm th:first-child{text-align:left;min-width:130px}
+.hm td{padding:5px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:clamp(9px,1vw,11px);border-bottom:1px solid var(--brd);transition:.15s}
+.hm td:first-child{text-align:left;font-family:'DM Sans',sans-serif;font-weight:500;color:var(--t2)}
+.hm tr:hover td{background:rgba(0,119,182,.03)}
+.hm-cell{border-radius:5px;padding:4px 7px;display:inline-block;min-width:52px}
+
+.wf{position:relative;height:clamp(200px,26vw,280px)}.wf canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.sc-btn:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,43,92,.12)!important}
+.sc-btn{transition:all .2s ease}
+@media(max-width:500px){#contrastGrid{grid-template-columns:1fr!important}}
+
+/* RACE */
+.race-wrap{background:var(--bg);border-radius:10px;padding:14px;margin:10px 0}
+.race-track{position:relative;height:36px;background:var(--brd);border-radius:18px;margin:4px 0;overflow:hidden;flex:1;min-width:100px}
+.race-runner{position:absolute;top:4px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;font-size:10px;font-weight:700;color:#fff;transition:width 1s cubic-bezier(.4,0,.2,1);min-width:30px}
+.race-r1{background:var(--navy)}.race-r2{background:var(--red);opacity:.7}
+.race-label{display:flex;justify-content:space-between;font-size:11px;color:var(--t3)}
+
+@media print{.nav{display:none!important}main{padding:10px}.scr{display:block!important;page-break-before:always}.c{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+
+<div id="launch">
+<div class="l-logo"><span class="l-brand">REEEL</span><span class="l-sep">&times;</span><span class="l-co">Nielsen</span></div>
+<div class="l-sub">Стратегический дашборд &middot; инструмент для клиента</div>
+<div class="l-line"></div>
+</div>
+
+<nav class="nav" id="mainNav">
+<div class="nav-brand"><span class="nb-r">REEEL</span><span class="nb-s">&times;</span><span class="nb-n">Nielsen</span></div>
+<div class="ntabs" id="navTabs">
+<button class="tab on" data-i="0">Обзор</button>
+<button class="tab" data-i="1">Категории</button>
+<button class="tab" data-i="2">Бренд</button>
+<button class="tab" data-i="3">Конкуренты</button>
+<button class="tab" data-i="4">SKU</button>
+<button class="tab" data-i="5">Сценарии</button>
+<button class="tab nt" data-i="6">Калькулятор</button>
+</div>
+</nav>
+
+<main>
+
+<!-- S0 OVERVIEW -->
+<section class="scr on" id="s0">
+<div class="section-title ai">Обзор и диагноз</div>
+<div class="section-sub ai">REEEL (ООО «Эверест») · Nielsen, офлайн-рынок · 2025</div>
+<div class="kpi-row">
+<div class="kpi ka ai"><div class="kpi-l">Выручка 2025</div><div class="kpi-v"><span class="cu" data-to="190.2" data-s="M ₽">0</span></div><div class="kpi-d u">PB 114,7 + Chips 72,5 + Snacks 3,0</div></div>
+<div class="kpi ka ai"><div class="kpi-l">Protein Bars</div><div class="kpi-v"><span class="cu" data-to="114.7" data-s="M ₽">0</span></div><div class="kpi-d u">+237% YoY · доля 2,07%</div></div>
+<div class="kpi ky ai"><div class="kpi-l">WD proxy PB</div><div class="kpi-v" style="color:var(--red)">7,76% → 1,74%</div><div class="kpi-d d">падение ≈6 п.п.</div></div>
+<div class="kpi kr ai"><div class="kpi-l">Стадия (Адизес)</div><div class="kpi-v" style="color:var(--amber);font-size:clamp(13px,1.6vw,15px)">Go-Go</div><div class="kpi-d d">ловушка основателя</div></div>
+<div class="kpi kg ai"><div class="kpi-l">Сценарий</div><div class="kpi-v" style="color:var(--green)">B</div><div class="kpi-d u">PB — ядро · Chips — ниша</div></div>
+</div>
+
+<div class="ai" style="font-size:clamp(10px,1.1vw,11px);color:var(--t3);margin-bottom:4px">Жизненный цикл организации (Адизес): <b style="color:var(--amber)">Давай-давай (ловушка)</b> → Цель: <b style="color:var(--green)">Юность</b></div>
+<div class="c ai mb2" style="padding:16px 12px;overflow-x:auto">
+<!-- Adizes stepper -->
+<div style="display:flex;align-items:flex-start;gap:0;min-width:880px;position:relative">
+
+<!-- Stage 1: Ухаживание -->
+<div style="flex:1;text-align:center;position:relative">
+<div style="width:28px;height:28px;border-radius:50%;background:var(--blue);margin:0 auto;display:flex;align-items:center;justify-content:center;position:relative;z-index:2"><span style="font-size:10px;color:#fff">✓</span></div>
+<div style="height:2px;background:var(--blue);position:absolute;top:13px;left:50%;right:0;z-index:1"></div>
+<div style="margin-top:6px;font-size:10px;color:var(--t3);font-weight:500">Ухаживание</div>
+<!-- Trap: Афера -->
+<div style="margin-top:6px;display:flex;flex-direction:column;align-items:center">
+<div style="width:1.5px;height:16px;background:repeating-linear-gradient(to bottom,#A8ADBE 0,#A8ADBE 3px,transparent 3px,transparent 6px)"></div>
+<div style="width:16px;height:16px;border-radius:50%;background:#C9CEDB;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:7px;color:#fff">✕</span></div>
+<div style="font-size:8px;color:var(--t4);margin-top:3px;line-height:1.3">Афера</div>
+</div>
+</div>
+
+<!-- Stage 2: Младенчество -->
+<div style="flex:1;text-align:center;position:relative">
+<div style="height:2px;background:var(--blue);position:absolute;top:13px;left:0;right:0;z-index:1"></div>
+<div style="width:28px;height:28px;border-radius:50%;background:var(--blue);margin:0 auto;display:flex;align-items:center;justify-content:center;position:relative;z-index:2"><span style="font-size:10px;color:#fff">✓</span></div>
+<div style="margin-top:6px;font-size:10px;color:var(--t3);font-weight:500">Младенчество</div>
+<!-- Trap: Смерть во младенчестве -->
+<div style="margin-top:6px;display:flex;flex-direction:column;align-items:center">
+<div style="width:1.5px;height:16px;background:repeating-linear-gradient(to bottom,#A8ADBE 0,#A8ADBE 3px,transparent 3px,transparent 6px)"></div>
+<div style="width:16px;height:16px;border-radius:50%;background:#7C829A;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:7px;color:#fff">✕</span></div>
+<div style="font-size:8px;color:var(--t4);margin-top:3px;line-height:1.3">Смерть во<br>младенчестве</div>
+</div>
+</div>
+
+<!-- Stage 3: Давай-давай — REEEL СЕЙЧАС -->
+<div style="flex:1.4;text-align:center;position:relative">
+<div style="height:2px;background:var(--blue);position:absolute;top:13px;left:0;width:50%;z-index:1"></div>
+<div style="height:2px;background:var(--brd);position:absolute;top:13px;left:50%;right:0;z-index:1;border-top:2px dashed var(--amber)"></div>
+<div style="width:36px;height:36px;border-radius:50%;background:var(--amber);margin:0 auto;display:flex;align-items:center;justify-content:center;position:relative;z-index:2;box-shadow:0 0 0 4px rgba(244,162,97,.25);margin-top:-4px"><span style="font-size:14px">📍</span></div>
+<div style="margin-top:6px"><span style="font-size:12px;font-weight:700;color:var(--navy)">Давай-давай</span></div>
+<div style="font-size:10px;font-weight:600;color:var(--red)">REEEL сейчас</div>
+<!-- Trap: Ловушка основателя -->
+<div style="margin-top:6px;display:flex;flex-direction:column;align-items:center">
+<div style="width:2px;height:20px;background:repeating-linear-gradient(to bottom,var(--red) 0,var(--red) 4px,transparent 4px,transparent 8px)"></div>
+<div style="width:22px;height:22px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:9px;color:#fff;font-weight:700">!</span></div>
+<div style="margin-top:4px;padding:6px 8px;background:#FFF1F2;border:1.5px solid var(--red);border-radius:8px;max-width:130px">
+<div style="font-size:9px;color:var(--red);font-weight:700">Ловушка основателя</div>
+<div style="font-size:8px;color:var(--t3);margin-top:2px;line-height:1.3">WD: 7,76→1,74%</div>
+</div>
+</div>
+</div>
+
+<!-- Between: Несостоявшийся предприниматель -->
+<div style="flex:0.7;text-align:center;position:relative;padding-top:38px">
+<div style="height:2px;background:var(--brd);position:absolute;top:13px;left:0;right:0;z-index:1;border-top:2px dashed var(--amber)"></div>
+<div style="display:flex;flex-direction:column;align-items:center">
+<div style="width:1.5px;height:14px;background:repeating-linear-gradient(to bottom,#7C829A 0,#7C829A 3px,transparent 3px,transparent 6px)"></div>
+<div style="width:16px;height:16px;border-radius:50%;background:#7C829A;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:7px;color:#fff">✕</span></div>
+<div style="font-size:8px;color:var(--t4);margin-top:3px;line-height:1.3">Несостоявшийся<br>предприниматель</div>
+</div>
+</div>
+
+<!-- Stage 4: Юность — ЦЕЛЬ -->
+<div style="flex:1.3;text-align:center;position:relative">
+<div style="height:2px;position:absolute;top:13px;left:0;right:0;z-index:1;border-top:2px dashed var(--green)"></div>
+<div style="width:34px;height:34px;border-radius:50%;background:var(--green);margin:0 auto;display:flex;align-items:center;justify-content:center;position:relative;z-index:2;box-shadow:0 0 0 4px rgba(42,157,143,.2);margin-top:-3px"><span style="font-size:12px;color:#fff">★</span></div>
+<div style="margin-top:6px"><span style="font-size:12px;font-weight:700;color:var(--green)">Юность</span></div>
+<div style="font-size:10px;font-weight:600;color:var(--green)">Цель, сценарий B</div>
+<div style="margin-top:4px;padding:4px 7px;background:#F2FBFC;border:1px solid var(--green);border-radius:8px;display:inline-block;font-size:8px;color:var(--t2)">WD ≥4,5% · доля ≥3%</div>
+<!-- Trap: Преждевременная старость -->
+<div style="margin-top:6px;display:flex;flex-direction:column;align-items:center">
+<div style="width:1.5px;height:14px;background:repeating-linear-gradient(to bottom,#A8ADBE 0,#A8ADBE 3px,transparent 3px,transparent 6px)"></div>
+<div style="width:16px;height:16px;border-radius:50%;background:#A8ADBE;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:7px;color:#fff">✕</span></div>
+<div style="font-size:8px;color:var(--t4);margin-top:3px;line-height:1.3">Преждевременная<br>старость</div>
+</div>
+</div>
+
+<!-- Stage 5: Расцвет -->
+<div style="flex:0.8;text-align:center;position:relative">
+<div style="height:2px;background:var(--brd);position:absolute;top:13px;left:0;right:0;z-index:1"></div>
+<div style="width:24px;height:24px;border-radius:50%;background:var(--bg);border:2px solid var(--brd);margin:0 auto;display:flex;align-items:center;justify-content:center;position:relative;z-index:2;margin-top:2px"></div>
+<div style="margin-top:8px;font-size:10px;color:var(--t4)">Расцвет</div>
+</div>
+
+<!-- Stage 6: Стабильность (пик) -->
+<div style="flex:0.8;text-align:center;position:relative">
+<div style="height:2px;background:var(--brd);position:absolute;top:13px;left:0;right:0;z-index:1"></div>
+<div style="width:24px;height:24px;border-radius:50%;background:var(--bg);border:2px solid var(--brd);margin:0 auto;display:flex;align-items:center;justify-content:center;position:relative;z-index:2;margin-top:2px"></div>
+<div style="margin-top:8px;font-size:10px;color:var(--t4)">Стабильность</div>
+<div style="font-size:8px;color:var(--t4)">пик</div>
+</div>
+
+<!-- Stage 7: Аристократизм -->
+<div style="flex:0.8;text-align:center;position:relative">
+<div style="height:2px;background:var(--brd);position:absolute;top:13px;left:0;right:0;z-index:1"></div>
+<div style="width:20px;height:20px;border-radius:50%;background:var(--bg);border:2px solid var(--brd);margin:0 auto;display:flex;align-items:center;justify-content:center;position:relative;z-index:2;margin-top:4px"></div>
+<div style="margin-top:8px;font-size:9px;color:var(--t4)">Аристо-<br>кратизм</div>
+</div>
+
+<!-- Stage 8+: Decline -->
+<div style="flex:0.8;text-align:center;position:relative">
+<div style="height:2px;background:var(--brd);position:absolute;top:13px;left:0;width:50%;z-index:1"></div>
+<div style="width:18px;height:18px;border-radius:50%;background:var(--brd);margin:0 auto;display:flex;align-items:center;justify-content:center;position:relative;z-index:2;margin-top:5px"></div>
+<div style="margin-top:8px;font-size:9px;color:var(--t4)">Бюрократия<br>→ Смерть</div>
+</div>
+
+</div>
+
+<div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap">
+<div style="display:flex;align-items:center;gap:4px"><div style="width:18px;height:3px;border-radius:2px;background:var(--blue)"></div><span style="font-size:9px;color:var(--t3)">Пройдено</span></div>
+<div style="display:flex;align-items:center;gap:4px"><div style="width:18px;height:3px;border-radius:2px;background:var(--green)"></div><span style="font-size:9px;color:var(--t3)">Целевой путь (сц. B)</span></div>
+<div style="display:flex;align-items:center;gap:4px"><div style="width:18px;height:3px;border-radius:2px;background:var(--red)"></div><span style="font-size:9px;color:var(--t3)">Ловушка (активная)</span></div>
+<div style="display:flex;align-items:center;gap:4px"><div style="width:10px;height:10px;border-radius:50%;background:#A8ADBE"></div><span style="font-size:9px;color:var(--t3)">Ловушки стадий</span></div>
+</div>
+
+<div class="g g2 mb2">
+<div class="c ai"><div class="ch"><div class="ct">Выручка по категориям (M ₽)</div></div><div class="cx"><canvas id="ch0a"></canvas></div></div>
+<div class="c ai"><div class="ch"><div class="ct">Помесячно, все категории</div></div><div class="cx"><canvas id="ch0b"></canvas></div></div>
+</div>
+
+<div class="ins ins-f ai">✅ <b>Факты:</b> Выручка 2025 = 190,2M ₽. PB = 114,7M (+237% YoY). Chips Q4 всплеск = гипотеза. Snacks де-факто покинут. Рынок PB +16,0% YoY.</div>
+<div class="ins ins-w ai">⚠️ <b>Методология:</b> WD = proxy (среднее SKU×канал, не brand-level). ND отсутствует. ROS считается на proxy-WD.</div>
+
+<div class="g g3">
+<div class="c detail-card ai" style="border-left:3px solid var(--green)" onclick="go(1)">
+<div class="ch"><div class="ct">Protein Bars</div><span class="badge bg">Ядро</span></div>
+<div class="bn">114,7M ₽</div><div class="sub">Доля 2,07% · +237% YoY</div>
+<div style="margin-top:8px;font-size:clamp(10px,1.1vw,11px);color:var(--t3);line-height:1.8"><span class="dot dot-g"></span>Рынок 5,55 млрд (+16%)<br><span class="dot dot-r"></span>WD: 7,76→1,74%<br><span class="dot dot-y"></span>79,9% в Discounters<br><span class="dot dot-g"></span>Лидер: Raspberry Cheesecake</div>
+<div class="prog-bar"><div class="prog-fill" style="width:60%;background:var(--navy)"></div></div>
+<div style="font-size:9px;color:var(--t4);margin-top:3px">60% выручки бренда</div>
+</div>
+<div class="c detail-card ai" style="border-left:3px solid var(--amber)" onclick="go(1)">
+<div class="ch"><div class="ct">Chips</div><span class="badge by">Ниша</span></div>
+<div class="bn" style="color:var(--amber)">72,5M ₽</div><div class="sub">Доля 0,03% · 1–2 SKU</div>
+<div style="margin-top:8px;font-size:clamp(10px,1.1vw,11px);color:var(--t3);line-height:1.8"><span class="dot dot-y"></span>Q4 всплеск: 48,1M<br><span class="dot dot-r"></span>Гипотеза, не факт<br><span class="dot dot-y"></span>Сценарий B: ниша</div>
+<div class="prog-bar"><div class="prog-fill" style="width:38%;background:var(--amber)"></div></div>
+<div style="font-size:9px;color:var(--t4);margin-top:3px">38% выручки</div>
+</div>
+<div class="c detail-card ai" style="border-left:3px solid var(--red)">
+<div class="ch"><div class="ct">Snacks</div><span class="badge br">Выход</span></div>
+<div class="bn" style="color:var(--t4)">3,0M ₽</div><div class="sub">Де-факто покинут</div>
+<div style="margin-top:8px;font-size:clamp(10px,1.1vw,11px);color:var(--t3);line-height:1.8"><span class="dot dot-r"></span>Дек ≈ 0,0M<br><span class="dot dot-g"></span>Сценарий B: выход</div>
+<div class="prog-bar"><div class="prog-fill" style="width:2%;background:var(--red)"></div></div>
+<div style="font-size:9px;color:var(--t4);margin-top:3px">~2% выручки</div>
+</div>
+</div>
+</section>
+
+<!-- S1 CATEGORIES -->
+<section class="scr" id="s1">
+<div class="section-title ai">Анализ категорий</div>
+<div class="section-sub ai">Protein Bars · Chips · Snacks — рынок, каналы, REEEL</div>
+<div class="frow" id="catF"><button class="fbtn on" data-c="all">Все</button><button class="fbtn" data-c="pb">Protein Bars</button><button class="fbtn" data-c="ch">Chips</button><button class="fbtn" data-c="sn">Snacks</button></div>
+<div class="g g3 mb2" id="catC">
+<div class="c cc ai" data-c="pb"><div class="ch"><div class="ct">Protein Bars</div><span class="badge bg">Растущая</span></div><div class="bn">5,55 млрд ₽</div><div class="sub">+16,0% value · +14,8% volume</div>
+<div style="margin-top:8px"><div class="cmp"><div class="cmp-l">Disc.</div><div class="cmp-bar"><div class="cmp-fill" style="width:60%;background:var(--navy)">60%</div></div></div><div class="cmp"><div class="cmp-l">Super.</div><div class="cmp-bar"><div class="cmp-fill" style="width:22.6%;background:var(--green)">22,6%</div></div></div><div class="cmp"><div class="cmp-l">Hyper.</div><div class="cmp-bar"><div class="cmp-fill" style="width:14.3%;background:var(--teal)">14,3%</div></div></div><div class="cmp"><div class="cmp-l">Mini.</div><div class="cmp-bar"><div class="cmp-fill" style="width:3.1%;background:var(--amber);min-width:26px">3,1%</div></div></div></div></div>
+<div class="c cc ai" data-c="ch"><div class="ch"><div class="ct">Chips</div><span class="badge by">Зрелая</span></div><div class="bn" style="color:var(--amber)">237 млрд ₽</div><div class="sub">+12,7% value · -0,5% volume</div><div style="margin-top:8px;font-size:11px;color:var(--t3)">Инфляционный рост. REEEL 0,03%. Ниша.</div></div>
+<div class="c cc ai" data-c="sn"><div class="ch"><div class="ct">Snacks</div><span class="badge br">Выход</span></div><div class="bn" style="color:var(--t4)">3,0M ₽</div><div class="sub">Де-факто покинут</div><div style="margin-top:8px;font-size:11px;color:var(--t3)">Сценарий B: официальный выход</div></div>
+</div>
+<div class="g g2 mb2">
+<div class="c ai"><div class="ch"><div class="ct">Каналы PB — категория</div></div><div class="cx"><canvas id="ch1a"></canvas></div></div>
+<div class="c ai"><div class="ch"><div class="ct">REEEL vs категория — каналы</div></div><div class="cx"><canvas id="ch1b"></canvas></div></div>
+</div>
+<div class="ins ins-f ai">📊 <b>Каналы PB:</b> REEEL overfocus Discounters +20пп (79,9% vs 60%). Underfocus Supermarkets -8пп. Точка роста.</div>
+</section>
+
+<!-- S2 BRAND -->
+<section class="scr" id="s2">
+<div class="section-title ai">Бренд REEEL: диагностика PB</div>
+<div class="section-sub ai">WD, ROS, выручка, разрыв с Зожетт</div>
+<div class="kpi-row">
+<div class="kpi ka ai"><div class="kpi-l">Доля PB</div><div class="kpi-v"><span class="cu" data-to="2.07" data-s="%">0</span></div><div class="kpi-d u">+237% YoY</div></div>
+<div class="kpi kr ai"><div class="kpi-l">WD proxy</div><div class="kpi-v" style="color:var(--red)">7,76→1,74%</div><div class="kpi-d d">≈-6 п.п.</div></div>
+<div class="kpi ky ai"><div class="kpi-l">ROS (proxy-WD)</div><div class="kpi-v" style="font-size:clamp(11px,1.4vw,14px)">Апр 2100 · H2 2208</div><div class="kpi-d" style="color:var(--t3)">K/WD%</div></div>
+<div class="kpi kr ai"><div class="kpi-l">Разрыв vs Зожетт</div><div class="kpi-v" style="color:var(--red)"><span class="cu" data-to="13.3" data-s="×">0</span></div><div class="kpi-d d">3,9M vs 52,5M</div></div>
+</div>
+<div class="g g2 mb2">
+<div class="c ai"><div class="ch"><div class="ct">WD proxy PB (%)</div><span class="badge by" style="font-size:9px">Proxy</span></div><div class="cx"><canvas id="ch2wd"></canvas></div><div class="meth">WD = среднее SKU×канал. Не brand-level. ND отсутствует.</div></div>
+<div class="c ai"><div class="ch"><div class="ct">Выручка PB (M ₽)</div></div><div class="cx"><canvas id="ch2a"></canvas></div></div>
+</div>
+<div class="g g2 mb2">
+<div class="c ai"><div class="ch"><div class="ct">REEEL vs Зожетт PB (M ₽)</div></div><div class="cx"><canvas id="ch2b"></canvas></div></div>
+<div class="c ai"><div class="ch"><div class="ct">Chips REEEL (M ₽)</div></div><div class="cx"><canvas id="ch2d"></canvas></div><div class="meth">Q4 всплеск = гипотеза. Chips — ниша, не центр.</div></div>
+</div>
+<div class="c ai"><div class="ch"><div class="ct">Помесячная таблица 2025</div></div><div style="overflow-x:auto"><table><thead><tr><th>Мес</th><th>REEEL</th><th>Зожетт</th><th>Разрыв</th><th>WD%</th><th>Chips</th><th>Snacks</th></tr></thead><tbody id="t2"></tbody></table></div></div>
+</section>
+
+<!-- S3 COMPETITORS -->
+<section class="scr" id="s3">
+<div class="section-title ai">Конкурентная среда</div>
+<div class="section-sub ai">Protein Bars — доли, динамика</div>
+<div class="kpi-row">
+<div class="kpi kg ai"><div class="kpi-l">9 молекул</div><div class="kpi-v"><span class="cu" data-to="76.6" data-s="%">0</span></div><div class="kpi-d u">4 251M ₽</div></div>
+<div class="kpi ka ai"><div class="kpi-l">Зожетт</div><div class="kpi-v" style="color:var(--red)"><span class="cu" data-to="6.45" data-s="%">0</span></div><div class="kpi-d u">358M ₽</div></div>
+<div class="kpi ka ai"><div class="kpi-l">REEEL</div><div class="kpi-v"><span class="cu" data-to="2.07" data-s="%">0</span></div><div class="kpi-d u">114,7M ₽</div></div>
+<div class="kpi kr ai"><div class="kpi-l">Разрыв</div><div class="kpi-v" style="color:var(--red)">2,65→13,3×</div><div class="kpi-d d">REEEL vs Зожетт</div></div>
+</div>
+<div class="g g2 mb2">
+<div class="c ai"><div class="ch"><div class="ct">Топ-3 PB (M ₽)</div></div><div class="cx"><canvas id="ch3a"></canvas></div></div>
+<div class="c ai"><div class="ch"><div class="ct">REEEL vs Зожетт (M ₽)</div></div><div class="cx"><canvas id="ch3b"></canvas></div></div>
+</div>
+<div class="c ai"><div class="ch"><div class="ct">Доли рынка PB 2025</div></div><div style="overflow-x:auto"><table><thead><tr><th>Производитель</th><th>Выручка</th><th>Доля</th><th>WD</th><th>Тренд</th></tr></thead><tbody>
+<tr><td><b>9 молекул</b></td><td class="mn">4 251M</td><td class="mn">76,6%</td><td class="mn">~10,6%</td><td><span class="dot dot-g"></span>Лидер</td></tr>
+<tr><td><b>Зожетт</b></td><td class="mn">358M</td><td class="mn">6,45%</td><td class="mn">3,8→5,3%</td><td><span class="dot dot-g"></span>Растёт</td></tr>
+<tr style="background:rgba(0,119,182,.04)"><td><b style="color:var(--navy)">REEEL</b></td><td class="mn">114,7M</td><td class="mn">2,07%</td><td class="mn">7,8→1,7%</td><td><span class="dot dot-r"></span>Падает</td></tr>
+</tbody></table></div><div class="meth">WD у всех — proxy. Сравнение условное.</div></div>
+</section>
+
+<!-- S4 SKU -->
+<section class="scr" id="s4">
+<div class="section-title ai">Портфель SKU</div>
+<div class="section-sub ai">Protein Bars — выручка, WD по вкусам</div>
+<div class="kpi-row">
+<div class="kpi kg ai"><div class="kpi-l">Лидер: Raspberry Cheesecake</div><div class="kpi-v"><span class="cu" data-to="39.2" data-s="M ₽">0</span></div><div class="kpi-d u">34,2%</div></div>
+<div class="kpi ka ai"><div class="kpi-l">#2 Pistachio Ice Cream</div><div class="kpi-v">19,8M ₽</div><div class="kpi-d u">17,3%</div></div>
+<div class="kpi ky ai"><div class="kpi-l">#3 Puffed Rice & Rasp.</div><div class="kpi-v">15,3M ₽</div><div class="kpi-d u">13,3%</div></div>
+</div>
+<div class="g g2 mb2">
+<div class="c ai"><div class="ch"><div class="ct">Выручка по SKU (тыс ₽)</div></div><div class="cx" style="height:300px"><canvas id="ch4a"></canvas></div></div>
+<div class="c ai"><div class="ch"><div class="ct">Ср. proxy-WD по SKU (%)</div></div><div class="cx" style="height:300px"><canvas id="ch4b"></canvas></div><div class="meth">Средний proxy-WD SKU. Не brand-level.</div></div>
+</div>
+<div class="c ai"><div class="ch"><div class="ct">Детализация SKU</div></div><div style="overflow-x:auto"><table><thead><tr><th>SKU</th><th>Выручка</th><th>Доля</th><th>WD</th></tr></thead><tbody id="t4"></tbody></table></div></div>
+</section>
+
+<!-- S5 SCENARIOS -->
+<section class="scr" id="s5">
+<div class="section-title ai">Сценарии и KPI</div>
+<div class="section-sub ai">Сценарий B · Go-Go → Юность</div>
+<div class="sc-grid ai">
+<div class="sc"><div class="sc-l">Сценарий A</div><div class="sc-r" style="color:var(--red)">≈44M ₽</div><div class="sc-w">WD 1,74%</div><div style="font-size:10px;color:var(--red)">Инерция</div></div>
+<div class="sc hi"><div class="sc-l">Сценарий B ✓</div><div class="sc-r" style="color:var(--navy)">≈113M ₽</div><div class="sc-w">WD 4,50%</div><div style="font-size:10px;color:var(--green)">Фокус</div></div>
+<div class="sc"><div class="sc-l">Сценарий C</div><div class="sc-r" style="color:var(--green)">≈267M ₽</div><div class="sc-w">WD 10,59%</div><div style="font-size:10px;color:var(--amber)">Агрессия</div></div>
+</div>
+<div class="g g2 mb2">
+<div class="c ai"><div class="ch"><div class="ct">Выручка по сценариям (M ₽)</div></div><div class="cx"><canvas id="ch5a"></canvas></div></div>
+<div class="c ai"><div class="ch"><div class="ct">Доля рынка PB</div></div><div class="cx"><canvas id="ch5b"></canvas></div></div>
+</div>
+<div class="c mb2 ai"><div class="ch"><div class="ct">Дорожная карта сценария B</div></div>
+<div class="tl" style="margin-top:12px">
+<div class="tl-i"><div class="tl-d">1</div><div class="tl-t">Сборка ядра (0–90 дней)</div><div class="tl-x">PB = ядро. Snacks → выход. Chips ≤2 SKU.</div></div>
+<div class="tl-i"><div class="tl-d">2</div><div class="tl-t">Дистрибуция (3–9 мес)</div><div class="tl-x">Discounters → Supermarkets. WD ≥4,5%.</div></div>
+<div class="tl-i"><div class="tl-d">3</div><div class="tl-t">Масштаб (9–18 мес)</div><div class="tl-x">Доля PB ≥3%. Воспроизводимый рост.</div></div>
+</div></div>
+<div class="c ai"><div class="ch"><div class="ct">KPI перехода</div></div>
+<div class="kpi-check">
+<div class="kpi-item fail"><div class="kk-l">WD proxy</div><div class="kk-v" style="color:var(--red)">1,7%</div><div class="kk-t">Цель ≥4,5%</div></div>
+<div class="kpi-item warn"><div class="kk-l">ROS PB</div><div class="kk-v" style="color:var(--amber)">2 208</div><div class="kk-t">≥1 500 K/WD%</div></div>
+<div class="kpi-item fail"><div class="kk-l">Доля PB</div><div class="kk-v" style="color:var(--red)">2,07%</div><div class="kk-t">≥3,0%</div></div>
+<div class="kpi-item warn"><div class="kk-l">Snacks</div><div class="kk-v" style="color:var(--amber)">3,0M</div><div class="kk-t">Офиц. выход</div></div>
+<div class="kpi-item warn"><div class="kk-l">Chips</div><div class="kk-v" style="color:var(--amber)">72,5M</div><div class="kk-t">≤2 SKU</div></div>
+</div></div>
+</section>
+
+<!-- S6 CALCULATOR -->
+<section class="scr" id="s6">
+<div class="section-title ai">Калькулятор для клиента</div>
+<div class="section-sub ai">Инструмент принятия решений · данные Nielsen → язык бизнеса</div>
+
+<div class="ins ins-f ai">💡 <b>Ключевой факт:</b> ROS стабилен — каждый 1 п.п. WD ≈ 2,1 млн ₽/мес = 25,2 млн ₽/год. Это объективная основа для расчёта.</div>
+
+<!-- Health -->
+<div class="calc-s ai"><h3>Здоровье бренда</h3>
+<div class="health-grid">
+<div class="hi h-fail"><div class="hi-icon">↓</div><div class="hi-l">WD proxy</div><div class="hi-v" style="color:var(--red)">1,74%</div><div class="hi-t">Цель ≥4,5%</div></div>
+<div class="hi h-ok"><div class="hi-icon">↑</div><div class="hi-l">ROS PB</div><div class="hi-v" style="color:var(--green)">2 208</div><div class="hi-t">Выше порога</div></div>
+<div class="hi h-warn"><div class="hi-icon">◆</div><div class="hi-l">Доля PB</div><div class="hi-v" style="color:var(--amber)">2,07%</div><div class="hi-t">Цель ≥3%</div></div>
+<div class="hi h-fail"><div class="hi-icon">↓</div><div class="hi-l">vs Зожетт</div><div class="hi-v" style="color:var(--red)">13,3×</div><div class="hi-t">Было 2,65×</div></div>
+<div class="hi h-ok"><div class="hi-icon">↑</div><div class="hi-l">Рынок PB</div><div class="hi-v" style="color:var(--green)">+16%</div><div class="hi-t">Реальный рост</div></div>
+<div class="hi h-fail"><div class="hi-icon">✕</div><div class="hi-l">Snacks</div><div class="hi-v" style="color:var(--red)">≈0</div><div class="hi-t">Мёртв</div></div>
+</div></div>
+
+<!-- UNIFIED: Storytelling Calculator -->
+<div class="calc-s ai" style="padding:0;overflow:hidden;border:none;box-shadow:none;background:transparent;margin-bottom:0">
+
+<!-- ═══ STEP 1: PROBLEM ═══ -->
+<div style="background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:clamp(14px,2vw,20px);margin-bottom:12px;box-shadow:var(--shadow)">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+<div style="width:28px;height:28px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0">1</div>
+<div><div style="font-size:clamp(13px,1.5vw,15px);font-weight:700;color:var(--navy)">Проблема: WD падал весь 2025</div>
+<div style="font-size:11px;color:var(--t3)">Нажмите ▶ чтобы увидеть, как REEEL терял магазины помесячно</div></div>
+</div>
+
+<div style="display:flex;gap:3px;margin-bottom:10px;overflow-x:auto;padding-bottom:4px" id="raceMonths">
+<div class="rm-m" data-i="0" style="flex:1;min-width:52px;text-align:center;padding:5px 2px;border-radius:6px;background:var(--bg);border:1.5px solid var(--brd);font-size:10px;font-weight:600;color:var(--t4);transition:.2s;cursor:default"><div>Янв</div><div class="rm-wd" style="font-family:'IBM Plex Mono',monospace;font-size:9px;margin-top:2px;height:0;overflow:hidden;transition:.2s"></div></div>
+<div class="rm-m" data-i="1" style="flex:1;min-width:52px;text-align:center;padding:5px 2px;border-radius:6px;background:var(--bg);border:1.5px solid var(--brd);font-size:10px;font-weight:600;color:var(--t4);transition:.2s;cursor:default"><div>Фев</div><div class="rm-wd" style="font-family:'IBM Plex Mono',monospace;font-size:9px;margin-top:2px;height:0;overflow:hidden;transition:.2s"></div></div>
+<div class="rm-m" data-i="2" style="flex:1;min-width:52px;text-align:center;padding:5px 2px;border-radius:6px;background:var(--bg);border:1.5px solid var(--brd);font-size:10px;font-weight:600;color:var(--t4);transition:.2s;cursor:default"><div>Мар</div><div class="rm-wd" style="font-family:'IBM Plex Mono',monospace;font-size:9px;margin-top:2px;height:0;overflow:hidden;transition:.2s"></div></div>
+<div class="rm-m" data-i="3" style="flex:1;min-width:52px;text-align:center;padding:5px 2px;border-radius:6px;background:var(--bg);border:1.5px solid var(--brd);font-size:10px;font-weight:600;color:var(--t4);transition:.2s;cursor:default"><div>Апр</div><div class="rm-wd" style="font-family:'IBM Plex Mono',monospace;font-size:9px;margin-top:2px;height:0;overflow:hidden;transition:.2s"></div></div>
+<div class="rm-m" data-i="4" style="flex:1;min-width:52px;text-align:center;padding:5px 2px;border-radius:6px;background:var(--bg);border:1.5px solid var(--brd);font-size:10px;font-weight:600;color:var(--t4);transition:.2s;cursor:default"><div>Май</div><div class="rm-wd" style="font-family:'IBM Plex Mono',monospace;font-size:9px;margin-top:2px;height:0;overflow:hidden;transition:.2s"></div></div>
+<div class="rm-m" data-i="5" style="flex:1;min-width:52px;text-align:center;padding:5px 2px;border-radius:6px;background:var(--bg);border:1.5px solid var(--brd);font-size:10px;font-weight:600;color:var(--t4);transition:.2s;cursor:default"><div>Июн</div><div class="rm-wd" style="font-family:'IBM Plex Mono',monospace;font-size:9px;margin-top:2px;height:0;overflow:hidden;transition:.2s"></div></div>
+<div class="rm-m" data-i="6" style="flex:1;min-width:52px;text-align:center;padding:5px 2px;border-radius:6px;background:var(--bg);border:1.5px solid var(--brd);font-size:10px;font-weight:600;color:var(--t4);transition:.2s;cursor:default"><div>Июл</div><div class="rm-wd" style="font-family:'IBM Plex Mono',monospace;font-size:9px;margin-top:2px;height:0;overflow:hidden;transition:.2s"></div></div>
+<div class="rm-m" data-i="7" style="flex:1;min-width:52px;text-align:center;padding:5px 2px;border-radius:6px;background:var(--bg);border:1.5px solid var(--brd);font-size:10px;font-weight:600;color:var(--t4);transition:.2s;cursor:default"><div>Авг</div><div class="rm-wd" style="font-family:'IBM Plex Mono',monospace;font-size:9px;margin-top:2px;height:0;overflow:hidden;transition:.2s"></div></div>
+<div class="rm-m" data-i="8" style="flex:1;min-width:52px;text-align:center;padding:5px 2px;border-radius:6px;background:var(--bg);border:1.5px solid var(--brd);font-size:10px;font-weight:600;color:var(--t4);transition:.2s;cursor:default"><div>Сен</div><div class="rm-wd" style="font-family:'IBM Plex Mono',monospace;font-size:9px;margin-top:2px;height:0;overflow:hidden;transition:.2s"></div></div>
+<div class="rm-m" data-i="9" style="flex:1;min-width:52px;text-align:center;padding:5px 2px;border-radius:6px;background:var(--bg);border:1.5px solid var(--brd);font-size:10px;font-weight:600;color:var(--t4);transition:.2s;cursor:default"><div>Окт</div><div class="rm-wd" style="font-family:'IBM Plex Mono',monospace;font-size:9px;margin-top:2px;height:0;overflow:hidden;transition:.2s"></div></div>
+<div class="rm-m" data-i="10" style="flex:1;min-width:52px;text-align:center;padding:5px 2px;border-radius:6px;background:var(--bg);border:1.5px solid var(--brd);font-size:10px;font-weight:600;color:var(--t4);transition:.2s;cursor:default"><div>Ноя</div><div class="rm-wd" style="font-family:'IBM Plex Mono',monospace;font-size:9px;margin-top:2px;height:0;overflow:hidden;transition:.2s"></div></div>
+<div class="rm-m" data-i="11" style="flex:1;min-width:52px;text-align:center;padding:5px 2px;border-radius:6px;background:var(--bg);border:1.5px solid var(--brd);font-size:10px;font-weight:600;color:var(--t4);transition:.2s;cursor:default"><div>Дек</div><div class="rm-wd" style="font-family:'IBM Plex Mono',monospace;font-size:9px;margin-top:2px;height:0;overflow:hidden;transition:.2s"></div></div>
+</div>
+
+<div class="race-wrap">
+<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--t4);margin-bottom:4px"><span>0%</span><span>WD (Weighted Distribution), %</span><span>12%</span></div>
+<div style="margin:6px 0">
+<div style="display:flex;align-items:center;gap:8px;margin:5px 0">
+<span style="min-width:90px;font-size:11px;font-weight:600;color:var(--navy)">REEEL</span>
+<div class="race-track"><div class="race-runner race-r1" id="raceR" style="width:14%"></div></div>
+<span style="min-width:56px;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:var(--navy)" id="raceVR">1,74%</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;margin:5px 0">
+<span style="min-width:90px;font-size:11px;font-weight:600;color:var(--red)">Зожетт</span>
+<div class="race-track"><div class="race-runner race-r2" id="raceZ" style="width:44%"></div></div>
+<span style="min-width:56px;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:var(--red)" id="raceVZ">5,30%</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;margin:5px 0">
+<span style="min-width:90px;font-size:11px;font-weight:500;color:var(--t4)">9 молекул</span>
+<div class="race-track"><div class="race-runner" id="race9" style="width:88%;background:var(--green);opacity:.5"></div></div>
+<span style="min-width:56px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--t4)">~10,6%</span>
+</div>
+</div>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+<button class="btn btn-p" onclick="raceAnim()" title="Помесячная анимация WD">▶ Запустить гонку</button>
+<button class="btn" onclick="raceReset()">⟲ Сбросить</button>
+</div>
+<div id="raceMsg" style="display:none;margin-top:10px;padding:12px 16px;border-radius:10px;font-size:12px;line-height:1.7;color:var(--t1);animation:fadeUp .4s ease"></div>
+</div>
+
+<!-- ═══ STEP 2: LEVER ═══ -->
+<div style="background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:clamp(14px,2vw,20px);margin-bottom:12px;box-shadow:var(--shadow)">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+<div style="width:28px;height:28px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0">2</div>
+<div><div style="font-size:clamp(13px,1.5vw,15px);font-weight:700;color:var(--navy)">Рычаг: каждый 1 п.п. WD = деньги</div>
+<div style="font-size:11px;color:var(--t3)">ROS стабилен — продукт продаётся. Проблема только в присутствии</div></div>
+</div>
+
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+<div style="flex:1;min-width:200px;padding:14px;background:linear-gradient(135deg,rgba(0,43,92,.04),rgba(0,119,182,.06));border-radius:10px;border:1px solid rgba(0,119,182,.15)">
+<div style="font-size:10px;color:var(--t4);text-transform:uppercase;letter-spacing:.4px">Формула</div>
+<div style="font-size:16px;font-weight:700;color:var(--navy);margin:6px 0;font-family:'IBM Plex Mono',monospace">Выручка = WD × ROS</div>
+<div style="font-size:11px;color:var(--t2);line-height:1.5"><b>WD</b> (присутствие) — рычаг, можно менять<br><b>ROS</b> (отдача) — константа ≈ 2 100</div>
+</div>
+<div style="flex:1;min-width:200px;padding:14px;background:linear-gradient(135deg,rgba(42,157,143,.04),rgba(42,157,143,.08));border-radius:10px;border:1px solid rgba(42,157,143,.2)">
+<div style="font-size:10px;color:var(--t4);text-transform:uppercase;letter-spacing:.4px">Цена 1 п.п. WD</div>
+<div style="font-size:28px;font-weight:800;color:var(--green);margin:4px 0"><span id="crPP">2,1</span> <span style="font-size:14px;font-weight:500;color:var(--t3)">млн ₽/мес</span></div>
+<div style="font-size:12px;color:var(--t2)">= <b id="crPPy">25,2</b> млн ₽/год за каждый п.п.</div>
+</div>
+</div>
+
+<div class="sl-row"><label style="min-width:100px"><b style="color:var(--navy)">WD</b> <span style="color:var(--green);font-size:10px">● рычаг</span></label><input type="range" min="0.5" max="12" value="4.5" step="0.1" id="cWD" oninput="calc()"><div class="sv" id="cWDv">4,5%</div></div>
+<div class="sl-hint">WD (Weighted Distribution) — в каком % магазинов (взвешенных по обороту) представлен товар. Чем выше — тем больше выручка</div>
+<div class="sl-row"><label style="min-width:100px"><b style="color:var(--t3)">ROS</b> <span style="color:var(--t4);font-size:10px">≈ константа</span></label><input type="range" min="500" max="3500" value="2100" step="50" id="cROS" oninput="calc()" style="opacity:.5"><div class="sv" id="cROSv">2 100</div></div>
+<div class="sl-hint">Rate of Sale (отдача на 1 п.п. WD) — стабилен на уровне 2 100–2 200 тыс. ₽/мес. Можно варьировать для стресс-сценария</div>
+</div>
+
+<!-- ═══ STEP 3: SCENARIOS ═══ -->
+<div style="background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:clamp(14px,2vw,20px);margin-bottom:12px;box-shadow:var(--shadow)">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+<div style="width:28px;height:28px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0">3</div>
+<div><div style="font-size:clamp(13px,1.5vw,15px);font-weight:700;color:var(--navy)">Сценарии: что будет при разном WD?</div>
+<div style="font-size:11px;color:var(--t3)">Выберите сценарий — результат пересчитается мгновенно</div></div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-bottom:16px" id="scBtns">
+<button class="sc-btn" data-wd="0.5" data-ros="2100" onclick="presetNew(this)" style="padding:10px;border-radius:10px;border:2px solid var(--red);background:rgba(230,57,70,.04);cursor:pointer;text-align:center;font-family:inherit;transition:.2s">
+<div style="font-size:9px;color:var(--red);text-transform:uppercase;font-weight:700;letter-spacing:.3px">Бездействие</div>
+<div style="font-size:20px;font-weight:800;color:var(--red);margin:2px 0">≈12 млн</div>
+<div style="font-size:10px;color:var(--t3)">WD → 0,5%</div>
+</button>
+<button class="sc-btn" data-wd="1.74" data-ros="2100" onclick="presetNew(this)" style="padding:10px;border-radius:10px;border:2px solid var(--brd);background:var(--bg);cursor:pointer;text-align:center;font-family:inherit;transition:.2s">
+<div style="font-size:9px;color:var(--amber);text-transform:uppercase;font-weight:700;letter-spacing:.3px">Сценарий A</div>
+<div style="font-size:20px;font-weight:800;color:var(--navy);margin:2px 0">≈44 млн</div>
+<div style="font-size:10px;color:var(--t3)">WD = 1,74%</div>
+</button>
+<button class="sc-btn active" data-wd="4.5" data-ros="2100" onclick="presetNew(this)" style="padding:10px;border-radius:10px;border:2px solid var(--navy);background:rgba(0,43,92,.04);cursor:pointer;text-align:center;font-family:inherit;transition:.2s;box-shadow:0 2px 12px rgba(0,43,92,.15)">
+<div style="font-size:9px;color:var(--green);text-transform:uppercase;font-weight:700;letter-spacing:.3px">Сценарий B ✓</div>
+<div style="font-size:20px;font-weight:800;color:var(--navy);margin:2px 0">≈113 млн</div>
+<div style="font-size:10px;color:var(--t3)">WD → 4,5%</div>
+</button>
+<button class="sc-btn" data-wd="10.59" data-ros="2100" onclick="presetNew(this)" style="padding:10px;border-radius:10px;border:2px solid var(--brd);background:var(--bg);cursor:pointer;text-align:center;font-family:inherit;transition:.2s">
+<div style="font-size:9px;color:var(--blue);text-transform:uppercase;font-weight:700;letter-spacing:.3px">Сценарий C</div>
+<div style="font-size:20px;font-weight:800;color:var(--navy);margin:2px 0">≈267 млн</div>
+<div style="font-size:10px;color:var(--t3)">WD → 10,59%</div>
+</button>
+</div>
+
+<div class="res-grid">
+<div class="res-box"><div class="rb-l">Выручка / мес</div><div class="rb-v" id="crM">9,5 млн ₽</div><div class="rb-s">сейчас 3,8 млн</div><div class="rb-d pos" id="crDM">+5,7 млн</div></div>
+<div class="res-box"><div class="rb-l">Выручка / год</div><div class="rb-v" id="crY">113 млн ₽</div><div class="rb-s">сейчас 46 млн</div><div class="rb-d pos" id="crDY">+67 млн</div></div>
+<div class="res-box"><div class="rb-l">Оценка доли PB</div><div class="rb-v" id="crS">2,04%</div><div class="rb-s">при рынке 5 550 млн ₽ (2025)</div><div class="rb-d" id="crSD" style="color:var(--t3)">vs Зожетт 6,45%</div></div>
+<div class="res-box"><div class="rb-l">Порог окупаемости</div><div class="rb-v" id="crR">70 млн ₽</div><div class="rb-s">макс. инвестиции/год</div><div class="rb-d" style="color:var(--t3)">при окупаемости за 12 мес</div></div>
+</div>
+</div>
+
+<!-- ═══ STEP 4: CONTRAST ═══ -->
+<div style="background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:clamp(14px,2vw,20px);margin-bottom:12px;box-shadow:var(--shadow)">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+<div style="width:28px;height:28px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0">4</div>
+<div><div style="font-size:clamp(13px,1.5vw,15px);font-weight:700;color:var(--navy)">Контраст: бездействие vs ваш сценарий</div></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" id="contrastGrid">
+<div style="padding:16px;border-radius:10px;background:rgba(230,57,70,.04);border:1.5px solid rgba(230,57,70,.2);text-align:center">
+<div style="font-size:10px;color:var(--red);text-transform:uppercase;font-weight:700;letter-spacing:.3px;margin-bottom:6px">❌ Бездействие</div>
+<div style="font-size:10px;color:var(--t3)">WD → 0,5%</div>
+<div style="font-size:28px;font-weight:800;color:var(--red);margin:4px 0">12 млн</div>
+<div style="font-size:11px;color:var(--t3)">₽/год</div>
+</div>
+<div style="padding:16px;border-radius:10px;background:rgba(42,157,143,.04);border:1.5px solid rgba(42,157,143,.2);text-align:center" id="contrastRight">
+<div style="font-size:10px;color:var(--green);text-transform:uppercase;font-weight:700;letter-spacing:.3px;margin-bottom:6px" id="contrastLabel">✅ Сценарий B</div>
+<div style="font-size:10px;color:var(--t3)" id="contrastWD">WD → 4,5%</div>
+<div style="font-size:28px;font-weight:800;color:var(--green);margin:4px 0" id="contrastRev">113 млн</div>
+<div style="font-size:11px;color:var(--t3)">₽/год</div>
+</div>
+</div>
+<div style="margin-top:10px;text-align:center;padding:10px;background:var(--bg);border-radius:8px;border-left:3px solid var(--navy)">
+<span style="font-size:13px;font-weight:700;color:var(--navy)">Разница: <span id="contrastDelta" style="color:var(--green)">+101 млн ₽/год</span></span>
+<div style="font-size:11px;color:var(--t3);margin-top:3px">ROS стабилен — продукт продаётся, проблема только в присутствии</div>
+</div>
+</div>
+
+</div>
+
+<!-- Disclaimer -->
+<div style="margin-top:4px;margin-bottom:12px;padding:10px 14px;background:var(--bg);border-radius:8px;border-left:3px solid var(--amber);font-size:11px;color:var(--t3);line-height:1.6">
+⚠ Расчёт построен на proxy-WD (средний по SKU×каналам) и рабочем ROS за 2025 год. Это сценарная модель для оценки потенциала, а не точный прогноз. Фактические результаты зависят от условий листинга, промо-активности и канальной стратегии.
+</div>
+
+<!-- QR placeholder (для будущей публикации) -->
+<div id="qrSlot" style="display:none;text-align:center;margin-bottom:12px;padding:14px;background:var(--card);border:1px dashed var(--brd);border-radius:var(--rad)">
+<div style="font-size:10px;color:var(--t4);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Интерактивная версия</div>
+<div id="qrImg" style="width:120px;height:120px;margin:0 auto;background:var(--bg);border-radius:8px"></div>
+<div style="font-size:10px;color:var(--t4);margin-top:6px">Откройте дашборд на своём устройстве</div>
+</div>
+
+</div>
+
+<!-- Channel rebalance -->
+<div class="calc-s ai"><h3>Канальный ребаланс</h3>
+<p style="font-size:12px;color:var(--t3);margin-bottom:10px">Если REEEL перераспределит продажи по пропорциям категории (60/23/14/3 вместо 80/14/5/0.4):</p>
+<div class="g g2">
+<div class="c" style="border-left:3px solid var(--amber);border-radius:0 var(--rad) var(--rad) 0"><div class="ct">Сейчас (перекос)</div><div style="margin-top:6px;font-size:12px;line-height:1.8"><span class="dot dot-r"></span>Discounters: <b>79,9%</b> (кат. 60%)<br><span class="dot dot-y"></span>Supermarkets: <b>14,2%</b> (кат. 22,6%)<br><span class="dot dot-y"></span>Hypermarkets: <b>5,4%</b> (кат. 14,3%)</div></div>
+<div class="c" style="border-left:3px solid var(--green);border-radius:0 var(--rad) var(--rad) 0"><div class="ct">При ребалансе к категории</div><div style="margin-top:6px;font-size:12px;line-height:1.8"><span class="dot dot-g"></span>Supermarkets: +8,4 п.п. = <b>+9,6M ₽</b><br><span class="dot dot-g"></span>Hypermarkets: +8,9 п.п. = <b>+10,2M ₽</b><br><b style="color:var(--green)">Итого потенциал: ~20M ₽/год</b></div></div>
+</div>
+<div class="meth">Расчёт: пропорциональное перераспределение текущей выручки PB (114,7M) по канальному миксу категории. Не учитывает различия в ROS по каналам.</div>
+</div>
+
+<!-- Channel efficiency -->
+<div class="calc-s ai"><h3>Эффективность по каналам</h3>
+<p style="font-size:12px;color:var(--t3);margin-bottom:10px">Сколько тыс. ₽ выручки приносит каждый 1 п.п. WD в каждом канале (ROS по каналам):</p>
+<div class="g g4">
+<div class="c" style="text-align:center;border-top:3px solid var(--navy);border-radius:0 0 var(--rad) var(--rad)"><div style="font-size:10px;color:var(--t4);text-transform:uppercase">Discounters</div><div style="font-size:22px;font-weight:800;color:var(--navy);margin:4px 0">3 397</div><div style="font-size:10px;color:var(--t3)">тыс ₽ / п.п. WD</div><div style="font-size:10px;color:var(--green);margin-top:2px">79,9% выручки REEEL</div></div>
+<div class="c" style="text-align:center;border-top:3px solid var(--green);border-radius:0 0 var(--rad) var(--rad)"><div style="font-size:10px;color:var(--t4);text-transform:uppercase">Supermarkets</div><div style="font-size:22px;font-weight:800;color:var(--green);margin:4px 0">1 348</div><div style="font-size:10px;color:var(--t3)">тыс ₽ / п.п. WD</div><div style="font-size:10px;color:var(--amber);margin-top:2px">14,2% — точка роста</div></div>
+<div class="c" style="text-align:center;border-top:3px solid var(--teal);border-radius:0 0 var(--rad) var(--rad)"><div style="font-size:10px;color:var(--t4);text-transform:uppercase">Hypermarkets</div><div style="font-size:22px;font-weight:800;color:var(--teal);margin:4px 0">595</div><div style="font-size:10px;color:var(--t3)">тыс ₽ / п.п. WD</div><div style="font-size:10px;color:var(--t4);margin-top:2px">5,4% выручки</div></div>
+<div class="c" style="text-align:center;border-top:3px solid var(--amber);border-radius:0 0 var(--rad) var(--rad)"><div style="font-size:10px;color:var(--t4);text-transform:uppercase">Minimarkets</div><div style="font-size:22px;font-weight:800;color:var(--amber);margin:4px 0">237</div><div style="font-size:10px;color:var(--t3)">тыс ₽ / п.п. WD</div><div style="font-size:10px;color:var(--t4);margin-top:2px">0,4% выручки</div></div>
+</div>
+<div class="meth">Расчёт: суммарная выручка канала / средний WD канала (proxy). Discounters — самый эффективный канал. Supermarkets — точка роста при ребалансе.</div>
+</div>
+
+<!-- Heatmap -->
+<div class="calc-s ai"><h3>Тепловая карта: SKU × каналы</h3>
+<p style="font-size:12px;color:var(--t3);margin-bottom:8px">Выручка 2025, тыс. ₽. Чем ярче — тем больше. Тусклые ячейки = упущенные возможности.</p>
+<div class="hm-wrap"><table class="hm" id="hmT"></table></div>
+<div class="meth">Данные из xlsx Nielsen. «Не сегментировано» исключён.</div>
+</div>
+
+<!-- Waterfall -->
+<div class="calc-s ai"><h3>Декомпозиция падения PB: апрель → декабрь</h3>
+<p style="font-size:12px;color:var(--t3);margin-bottom:8px">Почему выручка упала с 16,3M до 3,9M? <b style="color:var(--red)">Почти всё падение (12,6M) — из-за потери дистрибуции (WD).</b> ROS практически не изменился — продукт по-прежнему продаётся там, где он есть.</p>
+<div class="wf"><canvas id="chWF"></canvas></div>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+<div style="padding:6px 10px;border:1px solid var(--brd);border-radius:999px;background:var(--bg);font-size:11px;color:var(--t2)"><b style="color:var(--red)">WD:</b> −12,6M ₽</div>
+<div style="padding:6px 10px;border:1px solid var(--brd);border-radius:999px;background:var(--bg);font-size:11px;color:var(--t2)"><b style="color:var(--green)">ROS:</b> +0,2M ₽</div>
+<div style="padding:6px 10px;border:1px solid var(--brd);border-radius:999px;background:var(--bg);font-size:11px;color:var(--t2)"><b style="color:var(--amber)">Перекрёстный:</b> ≈0M ₽</div>
+</div>
+<div class="meth">Эффект WD = ΔWD × ROS_апр. Эффект ROS = WD_дек × ΔROS. Перекрёстный эффект здесь практически нулевой, поэтому на графике он показан нейтральным маркером, а не «невидимой» колонкой.</div>
+</div>
+
+<div class="ins ins-f ai" style="font-size:13px;line-height:1.8">
+<b>Вывод для клиента:</b> Protein Bars — живой продукт (ROS стабилен). Проблема — присутствие (WD −6 п.п.). При восстановлении WD до 4,5% бренд возвращает ≈113 млн ₽/год с порогом окупаемости для инвестиций. Бенчмарк Зожетт подтверждает реалистичность. Канальный ребаланс даёт ещё ~20 млн ₽ потенциала.
+</div>
+</section>
+
+</main>
+
+<script>
+const M=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+const D={
+rPB:[8.13,9.72,13.07,16.30,14.18,14.94,8.81,7.20,8.22,4.20,6.00,3.94],
+rCH:[3.15,2.87,1.98,2.39,3.19,2.36,2.30,2.00,4.16,17.29,17.45,13.36],
+rSN:[0.69,0.54,0.54,0.43,0.37,0.23,0.12,0.08,0.02,0.01,0.00,0.00],
+zPB:[21.56,24.31,35.40,31.72,26.76,29.99,21.91,22.28,31.19,25.51,34.96,52.46],
+m9:[254.05,325.82,391.82,326.70,355.35,443.63,344.74,339.64,480.78,346.02,309.20,333.29],
+rWD:[6.76,7.37,7.35,7.76,7.68,6.63,5.07,3.85,2.61,1.81,2.29,1.74],
+zWD:[3.80,3.50,4.60,4.80,4.50,4.50,4.20,4.20,4.50,4.80,5.00,5.30],
+gap:[2.65,2.50,2.71,1.95,1.89,2.01,2.49,3.09,3.79,6.07,5.83,13.32]
+};
+const SKU=[{n:'Raspberry Cheesecake',v:39201,w:5.46},{n:'Pistachio Ice Cream',v:19811,w:4.69},{n:'Puffed Rice & Raspberry',v:15291,w:9.25},{n:'Caramel & Peanut',v:12875,w:8.74},{n:'Caramel & Coconut',v:11634,w:8.98},{n:'Chocolate & Nut',v:6785,w:1.46},{n:'Tiramisu',v:5962,w:1.99},{n:'Не сегментировано',v:3148,w:0}];
+const SC={A:{w:1.74,r:43.8},B:{w:4.50,r:113.4},C:{w:10.59,r:266.9}};
+const F={cat:5550,pb:114.707,ch:72.501,sn:3.041,all:190.249};
+const HM=[{f:'Raspberry Cheesecake',d:37895,s:325,h:975.4,m:5.5},{f:'Pistachio Ice Cream',d:18220.1,s:480.5,h:951.1,m:159.5},{f:'Puffed Rice & Raspberry',d:8316.3,s:5536.2,h:1405.8,m:32.8},{f:'Caramel & Peanut',d:6924.5,s:4779.7,h:1017.6,m:153.2},{f:'Caramel & Coconut',d:5629.8,s:4845.5,h:1099.1,m:59.9},{f:'Tiramisu',d:5369.1,s:151.9,h:427.8,m:12.8},{f:'Chocolate & Nut',d:6165.9,s:200.3,h:350.5,m:68.6}];
+
+/* LAUNCH */
+setTimeout(()=>{document.getElementById('launch').classList.add('done');document.getElementById('mainNav').classList.add('show');setTimeout(aS,300)},2200);
+
+/* NAV */
+document.getElementById('navTabs').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;const i=+t.dataset.i;document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));t.classList.add('on');document.querySelectorAll('.scr').forEach((s,j)=>s.classList.toggle('on',j===i));window.scrollTo({top:0,behavior:'smooth'});setTimeout(aS,80)};
+function go(s){document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('on',i===s));document.querySelectorAll('.scr').forEach((x,j)=>x.classList.toggle('on',j===s));window.scrollTo({top:0,behavior:'smooth'});setTimeout(aS,80)}
+document.getElementById('catF').onclick=e=>{const b=e.target.closest('.fbtn');if(!b)return;document.querySelectorAll('#catF .fbtn').forEach(x=>x.classList.remove('on'));b.classList.add('on');const c=b.dataset.c;document.querySelectorAll('.cc').forEach(x=>{x.style.display=(c==='all'||x.dataset.c===c)?'':'none'})};
+
+/* ANIMATIONS */
+function aS(){const a=document.querySelector('.scr.on');if(!a)return;a.querySelectorAll('.ai').forEach((e,i)=>{e.classList.remove('v');setTimeout(()=>e.classList.add('v'),i*50)});a.querySelectorAll('.cu').forEach(e=>{cU(e,0,parseFloat(e.dataset.to),1000,e.dataset.s||'')})}
+function cU(e,f,t,d,s){const st=performance.now();const step=n=>{const p=Math.min((n-st)/d,1);const ease=1-Math.pow(1-p,3);const v=f+(t-f)*ease;e.textContent=(t>=100?Math.round(v):v.toFixed(t>=10?1:2))+s;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+/* CHARTS */
+const G={color:'rgba(0,43,92,.08)',drawBorder:false};
+const A={duration:1000,easing:'easeOutQuart'};
+const navy='#002B5C',blue='#0077B6',teal='#00B4D8',red='#E63946',amber='#F4A261',green='#2A9D8F';
+
+new Chart(document.getElementById('ch0a'),{type:'bar',data:{labels:['Protein Bars','Chips','Snacks'],datasets:[{data:[F.pb,F.ch,F.sn],backgroundColor:[navy,amber,red],borderRadius:6,maxBarThickness:55}]},options:{animation:A,responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y.toFixed(1)+'M ₽'}}},scales:{y:{beginAtZero:true,grid:G,ticks:{callback:v=>v+'M'}},x:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('ch0b'),{type:'line',data:{labels:M,datasets:[{label:'PB',data:D.rPB,borderColor:navy,backgroundColor:'rgba(0,43,92,.04)',fill:true,borderWidth:2.5,pointRadius:3},{label:'Chips',data:D.rCH,borderColor:amber,borderWidth:2,pointRadius:2},{label:'Snacks',data:D.rSN,borderColor:red,borderWidth:1.5,borderDash:[4,4],pointRadius:1}]},options:{animation:A,responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,font:{size:11}}}},scales:{y:{beginAtZero:true,grid:G,ticks:{callback:v=>v+'M'}},x:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('ch1a'),{type:'doughnut',data:{labels:['Disc. 60%','Super. 22,6%','Hyper. 14,3%','Mini. 3,1%'],datasets:[{data:[60,22.6,14.3,3.1],backgroundColor:[navy,green,teal,amber],borderWidth:0,hoverOffset:6}]},options:{animation:A,responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{usePointStyle:true,font:{size:10},padding:8}}}}});
+
+new Chart(document.getElementById('ch1b'),{type:'bar',data:{labels:['Discounters','Supermarkets','Hypermarkets','Minimarkets'],datasets:[{label:'Категория',data:[60,22.6,14.3,3.1],backgroundColor:'rgba(0,43,92,.15)',borderRadius:4,maxBarThickness:28},{label:'REEEL',data:[79.9,14.2,5.4,0.4],backgroundColor:navy,borderRadius:4,maxBarThickness:28}]},options:{animation:A,responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,font:{size:11}}}},scales:{y:{beginAtZero:true,grid:G,ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('ch2wd'),{type:'line',data:{labels:M,datasets:[{label:'REEEL WD',data:D.rWD,borderColor:navy,backgroundColor:'rgba(0,43,92,.04)',fill:true,borderWidth:2.5,pointRadius:4,pointBackgroundColor:D.rWD.map(v=>v<3?red:navy)},{label:'Зожетт WD',data:D.zWD,borderColor:red,borderWidth:2,pointRadius:3,borderDash:[4,4]},{label:'Цель B: 4,5%',data:M.map(()=>4.5),borderColor:green,borderWidth:1.5,borderDash:[6,4],pointRadius:0}]},options:{animation:A,responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,font:{size:11}}}},scales:{y:{beginAtZero:true,max:10,grid:G,ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('ch2a'),{type:'bar',data:{labels:M,datasets:[{data:D.rPB,backgroundColor:D.rPB.map((v,i)=>i>=9?'rgba(230,57,70,.6)':'rgba(0,43,92,.6)'),borderRadius:4,maxBarThickness:26}]},options:{animation:A,responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:G,ticks:{callback:v=>v+'M'}},x:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('ch2b'),{type:'line',data:{labels:M,datasets:[{label:'REEEL',data:D.rPB,borderColor:navy,backgroundColor:'rgba(0,43,92,.03)',fill:true,borderWidth:2.5,pointRadius:3},{label:'Зожетт',data:D.zPB,borderColor:red,backgroundColor:'rgba(230,57,70,.03)',fill:true,borderWidth:2.5,pointRadius:3}]},options:{animation:A,responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,font:{size:11}}}},scales:{y:{beginAtZero:true,grid:G,ticks:{callback:v=>v+'M'}},x:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('ch2d'),{type:'bar',data:{labels:M,datasets:[{data:D.rCH,backgroundColor:D.rCH.map((v,i)=>i>=9?'rgba(244,162,97,.8)':'rgba(244,162,97,.5)'),borderRadius:4,maxBarThickness:26}]},options:{animation:A,responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:G,ticks:{callback:v=>v+'M'}},x:{grid:{display:false}}}}});
+
+(()=>{const t=document.getElementById('t2');M.forEach((m,i)=>{t.innerHTML+=`<tr><td>${m}</td><td class="mn">${D.rPB[i].toFixed(1)}M</td><td class="mn">${D.zPB[i].toFixed(1)}M</td><td class="mn" style="color:var(--red)">${D.gap[i].toFixed(1)}×</td><td class="mn">${D.rWD[i].toFixed(2)}%</td><td class="mn">${D.rCH[i].toFixed(1)}M</td><td class="mn">${D.rSN[i].toFixed(2)}M</td></tr>`})})();
+
+new Chart(document.getElementById('ch3a'),{type:'line',data:{labels:M,datasets:[{label:'9 молекул',data:D.m9,borderColor:green,borderWidth:2.5,pointRadius:2},{label:'Зожетт',data:D.zPB,borderColor:red,borderWidth:2,pointRadius:2},{label:'REEEL',data:D.rPB,borderColor:navy,borderWidth:2.5,pointRadius:3}]},options:{animation:A,responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,font:{size:11}}}},scales:{y:{beginAtZero:true,grid:G,ticks:{callback:v=>v+'M'}},x:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('ch3b'),{type:'line',data:{labels:M,datasets:[{label:'REEEL',data:D.rPB,borderColor:navy,backgroundColor:'rgba(0,43,92,.03)',fill:true,borderWidth:2.5,pointRadius:3},{label:'Зожетт',data:D.zPB,borderColor:red,backgroundColor:'rgba(230,57,70,.03)',fill:true,borderWidth:2.5,pointRadius:3}]},options:{animation:A,responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,font:{size:11}}}},scales:{y:{beginAtZero:true,grid:G,ticks:{callback:v=>v+'M'}},x:{grid:{display:false}}}}});
+
+const skC=[green,green,amber,amber,amber,teal,teal,'#A8ADBE'];
+new Chart(document.getElementById('ch4a'),{type:'bar',data:{labels:SKU.map(s=>s.n),datasets:[{data:SKU.map(s=>s.v),backgroundColor:skC,borderRadius:5,maxBarThickness:22}]},options:{animation:A,indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,grid:G,ticks:{callback:v=>(v/1000).toFixed(0)+'M'}},y:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('ch4b'),{type:'bar',data:{labels:SKU.map(s=>s.n),datasets:[{data:SKU.map(s=>s.w),backgroundColor:skC,borderRadius:5,maxBarThickness:22}]},options:{animation:A,indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,grid:G,ticks:{callback:v=>v+'%'}},y:{grid:{display:false}}}}});
+
+(()=>{const t=document.getElementById('t4');const tot=SKU.reduce((a,s)=>a+s.v,0);SKU.forEach(s=>{t.innerHTML+=`<tr><td>${s.n}</td><td class="mn">${(s.v/1000).toFixed(1)}M</td><td class="mn">${(s.v/tot*100).toFixed(1)}%</td><td class="mn">${s.w>0?s.w.toFixed(2)+'%':'—'}</td></tr>`})})();
+
+new Chart(document.getElementById('ch5a'),{type:'bar',data:{labels:['A — Инерция','B — Фокус ✓','C — Агрессия'],datasets:[{data:[SC.A.r,SC.B.r,SC.C.r],backgroundColor:[red,navy,green],borderRadius:6,maxBarThickness:55}]},options:{animation:A,responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:G,ticks:{callback:v=>v+'M'}},x:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('ch5b'),{type:'bar',data:{labels:['A: ≈44M','B: ≈113M ✓','C: ≈267M'],datasets:[{data:[SC.A.r/F.cat*100,SC.B.r/F.cat*100,SC.C.r/F.cat*100],backgroundColor:[red,navy,green],borderRadius:6,maxBarThickness:50}]},options:{animation:A,responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:G,ticks:{callback:v=>v.toFixed(1)+'%'}},x:{grid:{display:false}}}}});
+
+/* CALCULATOR */
+function calc(){
+const wd=parseFloat(document.getElementById('cWD').value),ros=parseInt(document.getElementById('cROS').value);
+document.getElementById('cWDv').textContent=wd.toFixed(1).replace('.',',')+' %';
+document.getElementById('cROSv').textContent=ros.toLocaleString('ru');
+const rM=wd*ros/1000,curM=1.74*2208/1000,rY=rM*12,curY=curM*12;
+const share=rY/F.cat*100,dWD=wd-1.74,roi=dWD>0?dWD*ros/1000*12:0;
+document.getElementById('crM').textContent=rM.toFixed(1)+' млн ₽';
+document.getElementById('crY').textContent=Math.round(rY)+' млн ₽';
+document.getElementById('crS').textContent=share.toFixed(2)+'%';
+document.getElementById('crR').textContent=Math.round(roi)+' млн ₽';
+const dm=rM-curM;document.getElementById('crDM').textContent=(dm>=0?'+':'')+dm.toFixed(1)+' млн';document.getElementById('crDM').className='rb-d '+(dm>=0?'pos':'neg');
+const dy=rY-curY;document.getElementById('crDY').textContent=(dy>=0?'+':'')+Math.round(dy)+' млн';document.getElementById('crDY').className='rb-d '+(dy>=0?'pos':'neg');
+document.getElementById('crPP').textContent=(ros/1000).toFixed(1);
+document.getElementById('crPPy').textContent=(ros/1000*12).toFixed(1);
+/* contrast panel */
+const scLabel=wd<=0.5?'Бездействие':wd<=1.74?'Сценарий A':wd<=4.5?'Сценарий B':wd<=10.59?'Сценарий C':'Свой WD';
+const scIcon=wd<=0.5?'❌':wd<=1.74?'🟡':'✅';
+document.getElementById('contrastLabel').textContent=scIcon+' '+scLabel;
+document.getElementById('contrastWD').textContent='WD → '+wd.toFixed(1)+'%';
+document.getElementById('contrastRev').textContent=Math.round(rY)+' млн';
+const delta=Math.round(rY)-12;
+document.getElementById('contrastDelta').textContent=(delta>=0?'+':'')+delta+' млн ₽/год';
+document.getElementById('contrastDelta').style.color=delta>0?'var(--green)':'var(--red)';
+const cr=document.getElementById('contrastRight');
+cr.style.background=rY>15?'rgba(42,157,143,.04)':'rgba(230,57,70,.04)';
+cr.style.borderColor=rY>15?'rgba(42,157,143,.2)':'rgba(230,57,70,.2)';
+document.getElementById('contrastRev').style.color=rY>15?'var(--green)':'var(--red)';
+document.getElementById('contrastLabel').style.color=rY>15?'var(--green)':'var(--red)';
+}
+function presetNew(btn){
+const wd=parseFloat(btn.dataset.wd),ros=parseInt(btn.dataset.ros);
+document.getElementById('cWD').value=wd;document.getElementById('cROS').value=ros;
+document.querySelectorAll('.sc-btn').forEach(b=>{b.style.borderColor='var(--brd)';b.style.background='var(--bg)';b.style.boxShadow='none'});
+const isRed=wd<=0.5;
+btn.style.borderColor=isRed?'var(--red)':'var(--navy)';
+btn.style.background=isRed?'rgba(230,57,70,.06)':'rgba(0,43,92,.04)';
+btn.style.boxShadow='0 2px 12px '+(isRed?'rgba(230,57,70,.2)':'rgba(0,43,92,.15)');
+calc();
+}
+function preset(wd,ros){document.getElementById('cWD').value=wd;document.getElementById('cROS').value=ros;calc();raceResetMonths();document.getElementById('raceMsg').style.display='none';showScTrack(false);setTimeout(raceAnim,200)}
+
+/* RACE */
+function getTargetWD(){return parseFloat(document.getElementById('cWD').value)||4.5}
+function hasScenario(){return getTargetWD()>2.0}
+function buildScenarioWD(targetWD){
+const start=1.74,arr=[];
+for(let i=0;i<12;i++){arr.push(+(start+(targetWD-start)*(i/11)).toFixed(2))}
+return arr;
+}
+function raceResetMonths(){const ms=document.querySelectorAll('#raceMonths .rm-m');ms.forEach(m=>{m.style.background='var(--bg)';m.style.borderColor='var(--brd)';m.style.color='var(--t4)';m.querySelector('.rm-wd').style.height='0';m.querySelector('.rm-wd').textContent=''})}
+function showScTrack(show){}
+function cellContent(fv,sv,showSc,isCur){
+if(!showSc){
+const c=isCur?'#fff':(fv<3?'var(--red)':'var(--navy)');
+return '<span style="color:'+c+'">'+fv.toFixed(1)+'%</span>';
+}
+const fc=isCur?'rgba(255,255,255,.6)':'var(--red)';
+const sc=isCur?'#90E0EF':'var(--green)';
+return '<span style="color:'+fc+'">'+fv.toFixed(1)+'</span><span style="color:'+(isCur?'rgba(255,255,255,.3)':'var(--t4)')+'"> → </span><span style="color:'+sc+'">'+sv.toFixed(1)+'</span>';
+}
+function raceHighlight(i,scWD,showSc){
+const ms=document.querySelectorAll('#raceMonths .rm-m');
+ms.forEach((m,j)=>{
+const w=m.querySelector('.rm-wd');
+if(j<=i){
+const isCur=j===i;
+const fv=D.rWD[j],sv=showSc?scWD[j]:0;
+m.style.background=isCur?'var(--navy)':'rgba(0,43,92,.06)';
+m.style.borderColor=isCur?'var(--navy)':'var(--blue)';
+m.style.color=isCur?'#fff':'var(--navy)';
+w.style.height='auto';w.style.marginTop='2px';
+w.style.color=isCur?'rgba(255,255,255,.9)':'inherit';
+w.innerHTML=cellContent(fv,sv,showSc,isCur);
+}else{
+m.style.background='var(--bg)';m.style.borderColor='var(--brd)';m.style.color='var(--t4)';
+w.style.height='0';w.textContent=''}
+})}
+function raceAnim(){
+const scWD=D.rWD;const showSc=false;
+const r=document.getElementById('raceR'),z=document.getElementById('raceZ');
+const vr=document.getElementById('raceVR'),vz=document.getElementById('raceVZ');
+const msgEl=document.getElementById('raceMsg');
+msgEl.style.display='none';raceResetMonths();
+r.style.transition='width .25s';z.style.transition='width .25s';
+let step=0;
+r.style.width=(D.rWD[0]/12*100)+'%';vr.textContent=D.rWD[0].toFixed(2)+'%';
+z.style.width=(D.zWD[0]/12*100)+'%';vz.textContent=D.zWD[0].toFixed(2)+'%';
+raceHighlight(0,scWD,showSc);
+const iv=setInterval(()=>{
+step++;
+if(step>=12){clearInterval(iv);
+const ms=document.querySelectorAll('#raceMonths .rm-m');
+ms.forEach((m,j)=>{
+const fv=D.rWD[j];
+m.style.background=fv<3?'rgba(230,57,70,.06)':'rgba(0,43,92,.06)';
+m.style.borderColor=fv<3?'var(--red)':'var(--blue)';
+m.style.color=fv<3?'var(--red)':'var(--navy)';
+const w=m.querySelector('.rm-wd');w.style.height='auto';w.style.marginTop='2px';w.style.color='inherit';
+w.innerHTML=cellContent(fv,0,false,false)});
+msgEl.style.display='block';
+msgEl.style.background='rgba(230,57,70,.06)';
+msgEl.style.borderLeft='3px solid var(--red)';
+msgEl.innerHTML='<b style="color:var(--red)">Итог 2025:</b> REEEL потерял −5 п.п. WD (6,76% → 1,74%). Зожетт вырос +1,5 п.п. (3,8% → 5,3%).<br><div style="margin-top:6px;font-size:11px;color:var(--t2)">ROS при этом стабилен (≈2 100). Продукт продаётся — проблема только в присутствии. Перейдите к шагам 2–3 ниже, чтобы увидеть потенциал.</div>';
+return}
+r.style.width=(D.rWD[step]/12*100)+'%';vr.textContent=D.rWD[step].toFixed(2)+'%';
+z.style.width=(D.zWD[step]/12*100)+'%';vz.textContent=D.zWD[step].toFixed(2)+'%';
+raceHighlight(step,scWD,showSc);
+},400)}
+function raceDoNothing(){
+const r=document.getElementById('raceR'),vr=document.getElementById('raceVR');
+const msgEl=document.getElementById('raceMsg');
+r.style.transition='width 2s ease';r.style.width='4%';vr.textContent='≈0,5%';
+raceResetMonths();
+const ms=document.querySelectorAll('#raceMonths .rm-m');
+ms.forEach(m=>{m.style.background='rgba(230,57,70,.06)';m.style.borderColor='var(--red)';m.style.color='var(--red)';const w=m.querySelector('.rm-wd');w.style.height='auto';w.style.marginTop='2px';w.style.color='var(--red)';w.textContent='↓'});
+msgEl.style.display='block';
+msgEl.style.background='rgba(230,57,70,.06)';
+msgEl.style.borderLeft='3px solid var(--red)';
+msgEl.innerHTML='<b style="color:var(--red)">Итог 2025:</b> WD упал с 6,76% до 1,74% (−5 п.п.). Зожетт за это время вырос с 3,8% до 5,3%.<br><div style="margin-top:6px;font-size:11px;color:var(--t2)">Продукт продаётся там, где он есть (ROS стабилен). Проблема — присутствие.</div>'}
+function raceReset(){
+const r=document.getElementById('raceR'),z=document.getElementById('raceZ');
+r.style.transition='width .5s';z.style.transition='width .5s';
+r.style.width='14%';z.style.width='44%';
+document.getElementById('raceVR').textContent='1,74%';
+document.getElementById('raceVZ').textContent='5,30%';
+document.getElementById('raceMsg').style.display='none';
+showScTrack(false);
+raceResetMonths()}
+
+/* HEATMAP */
+(()=>{const chs=['Discounters','Supermarkets','Hypermarkets','Minimarkets'];
+const mx=Math.max(...HM.flatMap(r=>[r.d,r.s,r.h,r.m]));
+function hc(v){if(v<10)return'background:rgba(0,43,92,.03);color:var(--t4)';if(v<500)return'background:rgba(0,119,182,.1);color:var(--blue)';if(v<2000)return'background:rgba(0,119,182,.2);color:#005A8C';if(v<5000)return'background:rgba(0,43,92,.3);color:#fff';if(v<10000)return'background:rgba(0,43,92,.5);color:#fff';return'background:rgba(0,43,92,.75);color:#fff'}
+let h='<thead><tr><th></th>';chs.forEach(c=>h+=`<th>${c}</th>`);h+='<th>Итого</th></tr></thead><tbody>';
+HM.forEach(r=>{const vs=[r.d,r.s,r.h,r.m];const tot=vs.reduce((a,b)=>a+b,0);
+h+=`<tr><td>${r.f}</td>`;vs.forEach(v=>{h+=`<td><span class="hm-cell" style="${hc(v)}">${v>=1000?(v/1000).toFixed(1)+'M':Math.round(v)}</span></td>`});
+h+=`<td style="font-weight:700;color:var(--navy)">${(tot/1000).toFixed(1)}M</td></tr>`});
+h+='</tbody>';document.getElementById('hmT').innerHTML=h})();
+
+/* WATERFALL */
+(()=>{const wA=7.76,wD=1.74,rA=2100,rD=2208;
+const revA=wA*rA/1000,revD=wD*rD/1000;
+const eW=(wD-wA)*rA/1000;
+const eR=wD*(rD-rA)/1000;
+const cr=revD-revA-eW-eR;
+const runWD=revA+eW,runROS=runWD+eR;
+const nearZero=Math.abs(cr)<0.15;
+const crossDisplay=nearZero?0:cr;
+const base=[0, runWD, runWD, runROS, 0];
+const vals=[revA, -eW, eR, crossDisplay, revD];
+const labels=[
+  revA.toFixed(1)+'M',
+  (-eW).toFixed(1)+'M',
+  (eR>=0?'+':'')+eR.toFixed(1)+'M',
+  nearZero?'≈0M':(cr>=0?'+':'')+cr.toFixed(2)+'M',
+  revD.toFixed(1)+'M'
+];
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+const dlPlugin={id:'dlWF',afterDatasetsDraw(chart){const meta=chart.getDatasetMeta(1);const ctx=chart.ctx;const yScale=chart.scales.y;ctx.save();ctx.font='bold 11px DM Sans';ctx.textAlign='center';meta.data.forEach((bar,i)=>{const v=vals[i];if(i===3&&nearZero){const zeroY=yScale.getPixelForValue(0);const x=bar.x-18,y=zeroY-5;ctx.fillStyle='rgba(244,162,97,.18)';ctx.strokeStyle=amber;ctx.lineWidth=1.5;rr(ctx,x,y,36,10,5);ctx.fill();ctx.stroke();ctx.fillStyle='#C87A34';ctx.font='600 10px DM Sans';ctx.fillText('≈0',bar.x,zeroY-10);ctx.font='bold 11px DM Sans';return;}if(Math.abs(v)<0.05)return;ctx.fillStyle=Math.abs(v)<1?'#7C829A':'#002B5C';const y=v>=0?bar.y-8:bar.y+bar.height+14;ctx.fillText(labels[i],bar.x,y)});ctx.restore()}};
+new Chart(document.getElementById('chWF'),{type:'bar',data:{labels:['Апрель\n(пик)','Потеря\nWD','Рост\nROS','Перекрёстный\nэффект','Декабрь'],datasets:[
+{label:'b',data:base,backgroundColor:'transparent',borderWidth:0,maxBarThickness:52,borderSkipped:false},
+{label:'v',data:vals,backgroundColor:[navy,'rgba(230,57,70,.82)','rgba(42,157,143,.82)','rgba(244,162,97,.18)',navy],borderColor:['transparent','transparent','transparent',amber,'transparent'],borderWidth:[0,0,0,1.5,0],borderRadius:4,maxBarThickness:52,borderSkipped:false}
+]},plugins:[dlPlugin],options:{animation:A,responsive:true,maintainAspectRatio:false,layout:{padding:{top:10,right:8,left:8,bottom:0}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{if(c.datasetIndex===0)return '';if(c.dataIndex===3&&nearZero)return '≈0 M₽ (перекрёстный эффект)';const v=[revA,-eW,eR,cr,revD][c.dataIndex];return (v>=0?'+':'')+v.toFixed(2)+' M₽'}}}},scales:{y:{stacked:true,grid:G,ticks:{callback:v=>v<0?'':v.toFixed(0)+'M'},min:-1,suggestedMax:18},x:{stacked:true,grid:{display:false},ticks:{font:{size:11},maxRotation:0,minRotation:0}}}}})})();
+
+setTimeout(aS,2500);
+calc();
+</script>
+</body>
+</html>
