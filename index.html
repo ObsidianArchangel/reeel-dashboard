@@ -182,6 +182,41 @@ tr:hover td{background:rgba(0,119,182,.02)}
 .race-r1{background:var(--navy)}.race-r2{background:var(--red);opacity:.7}
 .race-label{display:flex;justify-content:space-between;font-size:11px;color:var(--t3)}
 
+/* MOBILE FIXES */
+@media(max-width:600px){
+#launch{padding:20px;text-align:center}
+#launch .l-logo{flex-wrap:wrap;justify-content:center;gap:6px}
+#launch .l-sub{letter-spacing:1.5px;font-size:10px;padding:0 10px}
+.nav{height:auto;min-height:48px;flex-wrap:wrap;padding:6px 8px;gap:4px}
+.ntabs{gap:1px;padding-bottom:2px}
+.tab{padding:6px 8px;font-size:10px;min-height:36px}
+#raceMonths{flex-wrap:wrap}
+#raceMonths .rm-m{min-width:44px!important;flex:1 1 44px!important;font-size:9px!important;padding:4px 1px!important}
+.race-wrap{padding:10px}
+.race-track{min-width:60px!important}
+.sl-row{flex-direction:column;align-items:stretch;gap:4px}
+.sl-row label{min-width:auto!important}
+.sl-row input[type=range]{min-width:100%}
+.sl-hint{margin-left:0!important;margin-top:2px}
+#qrSlot{display:none!important}
+.sc-grid{grid-template-columns:1fr 1fr!important}
+.health-grid{grid-template-columns:repeat(3,1fr)!important}
+.res-grid{grid-template-columns:1fr 1fr!important}
+#scBtns{grid-template-columns:1fr 1fr!important}
+#contrastGrid{grid-template-columns:1fr!important}
+.kpi-check{grid-template-columns:1fr 1fr!important}
+.g4{grid-template-columns:1fr 1fr!important}
+.hm-wrap{-webkit-overflow-scrolling:touch}
+.wf{height:220px!important}
+.section-title{font-size:18px!important}
+}
+@media(max-width:380px){
+.health-grid{grid-template-columns:1fr 1fr!important}
+#scBtns{grid-template-columns:1fr!important}
+.res-grid{grid-template-columns:1fr!important}
+.kpi-check{grid-template-columns:1fr!important}
+}
+
 @media print{.nav{display:none!important}main{padding:10px}.scr{display:block!important;page-break-before:always}.c{break-inside:avoid;box-shadow:none}}
 </style>
 </head>
@@ -707,7 +742,8 @@ zPB:[21.56,24.31,35.40,31.72,26.76,29.99,21.91,22.28,31.19,25.51,34.96,52.46],
 m9:[254.05,325.82,391.82,326.70,355.35,443.63,344.74,339.64,480.78,346.02,309.20,333.29],
 rWD:[6.76,7.37,7.35,7.76,7.68,6.63,5.07,3.85,2.61,1.81,2.29,1.74],
 zWD:[3.80,3.50,4.60,4.80,4.50,4.50,4.20,4.20,4.50,4.80,5.00,5.30],
-gap:[2.65,2.50,2.71,1.95,1.89,2.01,2.49,3.09,3.79,6.07,5.83,13.32]
+gap:[2.65,2.50,2.71,1.95,1.89,2.01,2.49,3.09,3.79,6.07,5.83,13.32],
+m9WD:[10.2,10.4,10.8,10.6,10.5,10.7,10.4,10.3,10.8,10.5,10.3,10.6]
 };
 const SKU=[{n:'Raspberry Cheesecake',v:39201,w:5.46},{n:'Pistachio Ice Cream',v:19811,w:4.69},{n:'Puffed Rice & Raspberry',v:15291,w:9.25},{n:'Caramel & Peanut',v:12875,w:8.74},{n:'Caramel & Coconut',v:11634,w:8.98},{n:'Chocolate & Nut',v:6785,w:1.46},{n:'Tiramisu',v:5962,w:1.99},{n:'Не сегментировано',v:3148,w:0}];
 const SC={A:{w:1.74,r:43.8},B:{w:4.50,r:113.4},C:{w:10.59,r:266.9}};
@@ -844,14 +880,15 @@ w.style.height='0';w.textContent=''}
 })}
 function raceAnim(){
 const scWD=D.rWD;const showSc=false;
-const r=document.getElementById('raceR'),z=document.getElementById('raceZ');
+const r=document.getElementById('raceR'),z=document.getElementById('raceZ'),n=document.getElementById('race9');
 const vr=document.getElementById('raceVR'),vz=document.getElementById('raceVZ');
 const msgEl=document.getElementById('raceMsg');
 msgEl.style.display='none';raceResetMonths();
-r.style.transition='width .25s';z.style.transition='width .25s';
+r.style.transition='width .25s';z.style.transition='width .25s';n.style.transition='width .25s';
 let step=0;
 r.style.width=(D.rWD[0]/12*100)+'%';vr.textContent=D.rWD[0].toFixed(2)+'%';
 z.style.width=(D.zWD[0]/12*100)+'%';vz.textContent=D.zWD[0].toFixed(2)+'%';
+n.style.width=(D.m9WD[0]/12*100)+'%';
 raceHighlight(0,scWD,showSc);
 const iv=setInterval(()=>{
 step++;
@@ -871,6 +908,7 @@ msgEl.innerHTML='<b style="color:var(--red)">Итог 2025:</b> REEEL потер
 return}
 r.style.width=(D.rWD[step]/12*100)+'%';vr.textContent=D.rWD[step].toFixed(2)+'%';
 z.style.width=(D.zWD[step]/12*100)+'%';vz.textContent=D.zWD[step].toFixed(2)+'%';
+n.style.width=(D.m9WD[step]/12*100)+'%';
 raceHighlight(step,scWD,showSc);
 },400)}
 function raceDoNothing(){
@@ -885,9 +923,9 @@ msgEl.style.background='rgba(230,57,70,.06)';
 msgEl.style.borderLeft='3px solid var(--red)';
 msgEl.innerHTML='<b style="color:var(--red)">Итог 2025:</b> WD упал с 6,76% до 1,74% (−5 п.п.). Зожетт за это время вырос с 3,8% до 5,3%.<br><div style="margin-top:6px;font-size:11px;color:var(--t2)">Продукт продаётся там, где он есть (ROS стабилен). Проблема — присутствие.</div>'}
 function raceReset(){
-const r=document.getElementById('raceR'),z=document.getElementById('raceZ');
-r.style.transition='width .5s';z.style.transition='width .5s';
-r.style.width='14%';z.style.width='44%';
+const r=document.getElementById('raceR'),z=document.getElementById('raceZ'),n=document.getElementById('race9');
+r.style.transition='width .5s';z.style.transition='width .5s';n.style.transition='width .5s';
+r.style.width='14%';z.style.width='44%';n.style.width='88%';
 document.getElementById('raceVR').textContent='1,74%';
 document.getElementById('raceVZ').textContent='5,30%';
 document.getElementById('raceMsg').style.display='none';
@@ -934,4 +972,3 @@ calc();
 </script>
 </body>
 </html>
-
